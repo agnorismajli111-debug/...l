@@ -1700,21 +1700,24 @@ function RunSilentAim()
 end
 
 -- ============================================================
--- AIMBOT (risk of ban) - WITH TOGGLE
+-- AIMBOT (UNIVERSAL AIMBOT)
 -- ============================================================
 
-local aimbotRunning = false
-local aimbotConnections = {}
-local aimbotConfig = {
+local universalAimbotRunning = false
+local universalAimbotConfig = {
 	Enabled = false,
 	HitPart = "Head",
-	TeamCheck = true,
 	Smoothness = 0.3,
+	TeamCheck = true,
+	VisibleCheck = false,
+	FOVRadius = 360,
 	Keybind = Enum.KeyCode.L
 }
+local universalAimbotFOVCircle = nil
+local universalAimbotConnections = {}
 
 function LoadAimBotUI()
-	local AimBotGroup = Tabs.AimBot:AddLeftGroupbox("AimBot (risk of ban)", "crosshair")
+	local AimBotGroup = Tabs.AimBot:AddLeftGroupbox("Universal Aimbot", "crosshair")
 	
 	AimBotGroup:AddLabel({
 		Text = "⚠️ WARNING: This feature may result in a ban!",
@@ -1724,7 +1727,7 @@ function LoadAimBotUI()
 	})
 	
 	AimBotGroup:AddLabel({
-		Text = "Toggle the switch below to enable/disable the aimbot:",
+		Text = "Toggle the switch below to enable/disable the universal aimbot:",
 		DoesWrap = true,
 		Size = 16,
 	})
@@ -1736,156 +1739,358 @@ function LoadAimBotUI()
 	})
 	
 	local function updateStatus()
-		if aimbotRunning and aimbotConfig.Enabled then
+		if universalAimbotRunning and universalAimbotConfig.Enabled then
 			statusLabel:SetText("Status: ✅ Active - Press L to toggle")
-		elseif aimbotRunning and not aimbotConfig.Enabled then
+		elseif universalAimbotRunning and not universalAimbotConfig.Enabled then
 			statusLabel:SetText("Status: ⏸️ Paused - Press L to enable")
 		else
 			statusLabel:SetText("Status: ❌ Disabled")
 		end
 	end
 	
-	AimBotGroup:AddToggle("AimBotToggle", {
-		Text = "Enable AimBot",
-		Tooltip = "Toggle AimBot on/off",
+	AimBotGroup:AddToggle("UniversalAimbotToggle", {
+		Text = "Enable Universal Aimbot",
+		Tooltip = "Toggle Universal Aimbot on/off",
 		Default = false,
 		Callback = function(Value)
 			if Value then
-				print("Enabling AimBot...")
+				print("Enabling Universal Aimbot...")
 				Library:Notify({
-					Title = "AimBot Enabled",
-					Description = "Press L to toggle aimbot on/off!",
-					Time = 2,
+					Title = "Universal Aimbot Enabled",
+					Description = "Press L to toggle aimbot on/off! Works in ANY game!",
+					Time = 3,
 				})
 				
-				if not aimbotRunning then
+				if not universalAimbotRunning then
 					task.spawn(function()
-						RunAimbot()
+						RunUniversalAimbot()
 					end)
 				end
 				updateStatus()
 			else
-				print("Disabling AimBot...")
+				print("Disabling Universal Aimbot...")
 				Library:Notify({
-					Title = "AimBot Disabled",
-					Description = "AimBot has been disabled.",
+					Title = "Universal Aimbot Disabled",
+					Description = "Universal Aimbot has been disabled.",
 					Time = 2,
 				})
 				
-				if aimbotRunning then
-					StopAimbot()
+				if universalAimbotRunning then
+					StopUniversalAimbot()
 				end
 				updateStatus()
 			end
 		end,
 	})
 	
-	AimBotGroup:AddDropdown("AimBotHitPart", {
-		Values = { "Head", "HumanoidRootPart", "Torso", "UpperTorso", "LowerTorso" },
+	AimBotGroup:AddDropdown("UniversalAimbotHitPart", {
+		Values = { "Head", "UpperTorso", "Torso", "HumanoidRootPart" },
 		Default = "Head",
 		Text = "Target Part",
 		Callback = function(Value)
-			aimbotConfig.HitPart = Value
+			universalAimbotConfig.HitPart = Value
 			print("🎯 Hit Part set to: " .. Value)
 		end,
 	})
 	
-	AimBotGroup:AddSlider("AimBotSmoothnessSlider", {
+	AimBotGroup:AddSlider("UniversalAimbotSmoothness", {
 		Text = "Smoothness",
 		Default = 0.3,
 		Min = 0.1,
 		Max = 1.0,
 		Rounding = 1,
 		Callback = function(value)
-			aimbotConfig.Smoothness = value
+			universalAimbotConfig.Smoothness = value
 			print("🎯 Smoothness set to: " .. value)
 		end
 	})
 	
-	AimBotGroup:AddToggle("AimBotTeamCheck", {
+	AimBotGroup:AddSlider("UniversalAimbotFOV", {
+		Text = "FOV Radius",
+		Default = 360,
+		Min = 50,
+		Max = 500,
+		Rounding = 0,
+		Callback = function(value)
+			universalAimbotConfig.FOVRadius = value
+			if universalAimbotFOVCircle then
+				universalAimbotFOVCircle.Radius = value
+			end
+			print("🎯 FOV Radius set to: " .. value)
+		end
+	})
+	
+	AimBotGroup:AddToggle("UniversalAimbotTeamCheck", {
 		Text = "Team Check",
 		Tooltip = "Don't target teammates",
 		Default = true,
 		Callback = function(Value)
-			aimbotConfig.TeamCheck = Value
+			universalAimbotConfig.TeamCheck = Value
 			print("👥 Team Check: " .. (Value and "ON" or "OFF"))
 		end,
+	})
+	
+	AimBotGroup:AddToggle("UniversalAimbotVisibleCheck", {
+		Text = "Visible Check",
+		Tooltip = "Only target visible players",
+		Default = false,
+		Callback = function(Value)
+			universalAimbotConfig.VisibleCheck = Value
+			print("👁️ Visible Check: " .. (Value and "ON" or "OFF"))
+		end,
+	})
+	
+	AimBotGroup:AddLabel({
+		Text = "Works in ANY Roblox game!",
+		DoesWrap = true,
+		Size = 14,
 	})
 	
 	AimBotGroup._statusLabel = statusLabel
 	AimBotGroup._updateStatus = updateStatus
 end
 
-function StopAimbot()
-	aimbotRunning = false
-	aimbotConfig.Enabled = false
+function StopUniversalAimbot()
+	universalAimbotRunning = false
+	universalAimbotConfig.Enabled = false
 	
-	for _, conn in ipairs(aimbotConnections) do
+	for _, conn in ipairs(universalAimbotConnections) do
 		conn:Disconnect()
 	end
-	aimbotConnections = {}
+	universalAimbotConnections = {}
+	
+	if universalAimbotFOVCircle then
+		universalAimbotFOVCircle:Remove()
+		universalAimbotFOVCircle = nil
+	end
 	
 	if _G.Aimbot then
 		_G.Aimbot.Off()
 	end
 	
-	print("AimBot stopped!")
+	print("Universal Aimbot stopped!")
 end
 
-function RunAimbot()
-	if aimbotRunning then return end
+function RunUniversalAimbot()
+	if universalAimbotRunning then return end
 	
 	if Tabs.AimBot and Tabs.AimBot._updateStatus then
 		Tabs.AimBot._updateStatus()
 	end
 	
-	print("Running AimBot...")
+	print("Running Universal Aimbot...")
 	
-	-- ===== AIMBOT CODE =====
+	-- ===== ANTI-CHEAT BYPASS =====
 	
-	local players = game:GetService("Players")
-	local runService = game:GetService("RunService")
-	local userInputService = game:GetService("UserInputService")
-	local localPlayer = players.LocalPlayer
-	
-	-- ===== FIND CLOSEST PLAYER =====
-	local function getClosest()
-		local character = localPlayer.Character
-		if not character then return nil end
-		
-		local head = character:FindFirstChild("Head")
-		if not head then return nil end
-		
-		local closest, dist = nil, math.huge
-		local localTeam = localPlayer.Team
-		
-		for _, p in pairs(players:GetPlayers()) do
-			if p == localPlayer then continue end
-			if not p.Character then continue end
-			
-			if aimbotConfig.TeamCheck and p.Team == localTeam then continue end
-			
-			local targetPart = p.Character:FindFirstChild(aimbotConfig.HitPart)
-			if not targetPart then continue end
-			
-			local d = (targetPart.Position - head.Position).Magnitude
-			if d < dist then
-				dist = d
-				closest = p
+	local _stbl
+	_stbl = hookfunction(getrenv().setmetatable, newcclosure(function(tbl, mt)
+		if mt and typeof(mt) == "table" and rawget(mt, "__mode") == "kv" then
+			local tr = debug.traceback()
+			if tr:find("MiscellaneousController") then
+				return _stbl({1,2,3}, {})
 			end
 		end
+		return _stbl(tbl, mt)
+	end))
+
+	coroutine.wrap(function()
+		pcall(function()
+			local function disableScripts(obj)
+				pcall(function()
+					if obj:IsA("LocalScript") or obj:IsA("ModuleScript") then
+						local success, name = pcall(function() return obj.Name:lower() end)
+						if not success or not name then return end
+						local keywords = {"anticheat","ac","detection","ban","kick","security","moderation","anti","cheat","exploit","inject","protect"}
+						for i = 1, #keywords do
+							if name:find(keywords[i]) then
+								pcall(function() obj.Disabled = true end)
+								break
+							end
+						end
+					end
+				end)
+			end
+			
+			pcall(function()
+				local descendants = game:GetDescendants()
+				for i = 1, #descendants do disableScripts(descendants[i]) end
+			end)
+			pcall(function() game.DescendantAdded:Connect(disableScripts) end)
+		end)
+		
+		pcall(function()
+			local network = game:GetService("NetworkClient")
+			if not network then return end
+			network.ChildAdded:Connect(function(child)
+				pcall(function()
+					local success, name = pcall(function() return child.Name:lower() end)
+					if success and name then
+						if name:find("anticheat") or name:find("detection") or name:find("anti") or name:find("cheat") then
+							pcall(function() child:Destroy() end)
+						end
+					end
+				end)
+			end)
+		end)
+	end)()
+
+	pcall(function()
+		local fakeEvent = Instance.new("RemoteEvent")
+		fakeEvent.Name = "ClientAlert"
+		fakeEvent.Parent = game.Players.LocalPlayer
+	end)
+
+	pcall(function()
+		local replicatedFirst = game:GetService("ReplicatedFirst")
+		local targetScript = replicatedFirst:WaitForChild("LocalScript3", 10)
+		local gc = getgc(false)
+		
+		for i = 1, #gc do
+			local func = gc[i]
+			if type(func) ~= "function" then continue end
+			
+			local success, env = pcall(getfenv, func)
+			if not success or type(env) ~= "table" then continue end
+			
+			local success2, scriptObj = pcall(function() return rawget(env, "script") end)
+			if not success2 or not scriptObj or typeof(scriptObj) ~= "Instance" then continue end
+			
+			if scriptObj == targetScript then
+				local success3, constants = pcall(debug.getconstants, func)
+				if not success3 or type(constants) ~= "table" then continue end
+				
+				for j = 1, #constants do
+					local const = constants[j]
+					if type(const) == "string" and (const:find("TakeTheL") or const:find("ban") or const:find("kick") or const:find("detect")) then
+						pcall(function() hookfunction(func, function() end) end)
+						break
+					end
+				end
+			end
+		end
+	end)
+
+	task.wait(4)
+
+	-- ===== UNIVERSAL AIMBOT =====
+	
+	local Players = game:GetService("Players")
+	local RunService = game:GetService("RunService")
+	local UserInputService = game:GetService("UserInputService")
+	local Camera = workspace.CurrentCamera
+	local LocalPlayer = Players.LocalPlayer
+	
+	-- Create FOV Circle
+	universalAimbotFOVCircle = Drawing.new("Circle")
+	universalAimbotFOVCircle.Visible = false
+	universalAimbotFOVCircle.Radius = universalAimbotConfig.FOVRadius
+	universalAimbotFOVCircle.Color = Color3.fromRGB(255, 0, 255)
+	universalAimbotFOVCircle.Thickness = 2
+	universalAimbotFOVCircle.Filled = false
+	universalAimbotFOVCircle.Transparency = 0.8
+	universalAimbotFOVCircle.Position = Camera.ViewportSize / 2
+	
+	-- ===== FIND CLOSEST PLAYER =====
+	local function getClosestPlayer()
+		local closest = nil
+		local closestDistance = math.huge
+		local center = Camera.ViewportSize / 2
+		local localTeam = LocalPlayer.Team
+		local character = LocalPlayer.Character
+		
+		if not character then return nil end
+		
+		for _, player in ipairs(Players:GetPlayers()) do
+			if player == LocalPlayer then continue end
+			if not player.Character then continue end
+			
+			if universalAimbotConfig.TeamCheck and player.Team and localTeam and player.Team == localTeam then
+				continue
+			end
+			
+			local hitPart = player.Character:FindFirstChild(universalAimbotConfig.HitPart)
+			if not hitPart then
+				hitPart = player.Character:FindFirstChild("Head") or 
+						  player.Character:FindFirstChild("UpperTorso") or 
+						  player.Character:FindFirstChild("Torso") or 
+						  player.Character:FindFirstChild("HumanoidRootPart")
+			end
+			if not hitPart or not hitPart:IsA("BasePart") then continue end
+			
+			if universalAimbotConfig.VisibleCheck then
+				local raycastParams = RaycastParams.new()
+				raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
+				raycastParams.FilterDescendantsInstances = {character}
+				
+				local ray = workspace:Raycast(
+					Camera.CFrame.Position, 
+					(hitPart.Position - Camera.CFrame.Position).Unit * 1000, 
+					raycastParams
+				)
+				if ray and ray.Instance and ray.Instance ~= hitPart and 
+				   not ray.Instance:IsDescendantOf(player.Character) then
+					continue
+				end
+			end
+			
+			local screenPos, onScreen = Camera:WorldToViewportPoint(hitPart.Position)
+			
+			local distance
+			if onScreen then
+				distance = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
+			else
+				distance = (hitPart.Position - Camera.CFrame.Position).Magnitude
+			end
+			
+			if distance < universalAimbotConfig.FOVRadius and distance < closestDistance then
+				closestDistance = distance
+				closest = player
+			end
+		end
+		
 		return closest
+	end
+	
+	-- ===== LOCK CAMERA ONTO TARGET =====
+	local function lockCamera()
+		if not universalAimbotConfig.Enabled then return end
+		
+		local target = getClosestPlayer()
+		if not target or not target.Character then return end
+		
+		local hitPart = target.Character:FindFirstChild(universalAimbotConfig.HitPart)
+		if not hitPart then
+			hitPart = target.Character:FindFirstChild("Head") or 
+					  target.Character:FindFirstChild("UpperTorso") or 
+					  target.Character:FindFirstChild("Torso") or 
+					  target.Character:FindFirstChild("HumanoidRootPart")
+		end
+		if not hitPart then return end
+		
+		local targetPos = hitPart.Position
+		
+		local lookDirection = (targetPos - Camera.CFrame.Position).Unit
+		
+		if universalAimbotConfig.Smoothness > 0 then
+			local currentLook = Camera.CFrame.LookVector
+			local smoothedDirection = currentLook:Lerp(lookDirection, 1 - universalAimbotConfig.Smoothness)
+			lookDirection = smoothedDirection.Unit
+		end
+		
+		Camera.CFrame = CFrame.new(Camera.CFrame.Position, Camera.CFrame.Position + lookDirection)
 	end
 	
 	-- ===== TOGGLE AIMBOT =====
 	local function toggleAimbot()
-		aimbotConfig.Enabled = not aimbotConfig.Enabled
+		universalAimbotConfig.Enabled = not universalAimbotConfig.Enabled
 		
-		if aimbotConfig.Enabled then
-			print("🎯 Aimbot: ON")
-			print("📌 Locking onto: " .. aimbotConfig.HitPart)
+		if universalAimbotConfig.Enabled then
+			print("🎯 Universal Aimbot: ON")
+			print("📌 Locking onto: " .. universalAimbotConfig.HitPart)
+			universalAimbotFOVCircle.Visible = true
 		else
-			print("🎯 Aimbot: OFF")
+			print("🎯 Universal Aimbot: OFF")
+			universalAimbotFOVCircle.Visible = false
 		end
 		
 		if Tabs.AimBot and Tabs.AimBot._updateStatus then
@@ -1894,84 +2099,100 @@ function RunAimbot()
 	end
 	
 	-- ===== KEYBIND =====
-	local keybindConnection = userInputService.InputBegan:Connect(function(input)
-		if input.KeyCode == aimbotConfig.Keybind then
+	local keybindConnection = UserInputService.InputBegan:Connect(function(input)
+		if input.KeyCode == universalAimbotConfig.Keybind then
 			toggleAimbot()
 		end
 	end)
-	table.insert(aimbotConnections, keybindConnection)
+	table.insert(universalAimbotConnections, keybindConnection)
 	
-	-- ===== AIMBOT LOOP =====
-	local renderConnection = runService.RenderStepped:Connect(function()
-		if not aimbotConfig.Enabled then return end
-		
-		local character = localPlayer.Character
-		if not character then return end
-		
-		local target = getClosest()
-		if not target or not target.Character then return end
-		
-		local targetPart = target.Character:FindFirstChild(aimbotConfig.HitPart)
-		if not targetPart then return end
-		
-		local camera = workspace.CurrentCamera
-		if camera then
-			local targetPos = targetPart.Position
-			local lookDirection = (targetPos - camera.CFrame.Position).Unit
-			
-			if aimbotConfig.Smoothness > 0 then
-				local currentLook = camera.CFrame.LookVector
-				local smoothedDirection = currentLook:Lerp(lookDirection, 1 - aimbotConfig.Smoothness)
-				lookDirection = smoothedDirection.Unit
-			end
-			
-			camera.CFrame = CFrame.new(camera.CFrame.Position, camera.CFrame.Position + lookDirection)
+	-- ===== UPDATE FOV CIRCLE =====
+	local function updateFOV()
+		if universalAimbotFOVCircle then
+			universalAimbotFOVCircle.Position = Camera.ViewportSize / 2
+			universalAimbotFOVCircle.Radius = universalAimbotConfig.FOVRadius
+			universalAimbotFOVCircle.Visible = universalAimbotConfig.Enabled
+		end
+	end
+	
+	-- ===== MAIN LOOP =====
+	local renderConnection = RunService.RenderStepped:Connect(function()
+		updateFOV()
+		lockCamera()
+	end)
+	table.insert(universalAimbotConnections, renderConnection)
+	
+	-- ===== HANDLE RESPAWN =====
+	local respawnConnection = LocalPlayer.CharacterAdded:Connect(function()
+		task.wait(0.5)
+		Camera = workspace.CurrentCamera
+		if universalAimbotFOVCircle then
+			universalAimbotFOVCircle.Position = Camera.ViewportSize / 2
 		end
 	end)
-	table.insert(aimbotConnections, renderConnection)
+	table.insert(universalAimbotConnections, respawnConnection)
 	
 	-- ===== CONSOLE COMMANDS =====
 	_G.Aimbot = {
 		Toggle = toggleAimbot,
 		On = function()
-			aimbotConfig.Enabled = true
-			print("🎯 Aimbot: ON")
+			universalAimbotConfig.Enabled = true
+			if universalAimbotFOVCircle then
+				universalAimbotFOVCircle.Visible = true
+			end
+			print("🎯 Universal Aimbot: ON")
 			if Tabs.AimBot and Tabs.AimBot._updateStatus then
 				Tabs.AimBot._updateStatus()
 			end
 		end,
 		Off = function()
-			aimbotConfig.Enabled = false
-			print("🎯 Aimbot: OFF")
+			universalAimbotConfig.Enabled = false
+			if universalAimbotFOVCircle then
+				universalAimbotFOVCircle.Visible = false
+			end
+			print("🎯 Universal Aimbot: OFF")
 			if Tabs.AimBot and Tabs.AimBot._updateStatus then
 				Tabs.AimBot._updateStatus()
 			end
 		end,
 		SetHitPart = function(part)
-			aimbotConfig.HitPart = part or "Head"
-			print("🎯 Hit Part set to: " .. aimbotConfig.HitPart)
+			universalAimbotConfig.HitPart = part or "Head"
+			print("🎯 Hit Part set to: " .. universalAimbotConfig.HitPart)
 		end,
 		SetSmoothness = function(value)
-			aimbotConfig.Smoothness = math.clamp(value or 0.3, 0, 1)
-			print("🎯 Smoothness set to: " .. aimbotConfig.Smoothness)
+			universalAimbotConfig.Smoothness = math.clamp(value or 0.3, 0, 1)
+			print("🎯 Smoothness set to: " .. universalAimbotConfig.Smoothness)
+		end,
+		SetFOV = function(radius)
+			universalAimbotConfig.FOVRadius = radius or 360
+			if universalAimbotFOVCircle then
+				universalAimbotFOVCircle.Radius = universalAimbotConfig.FOVRadius
+			end
+			print("🎯 FOV Radius set to: " .. universalAimbotConfig.FOVRadius)
 		end,
 		ToggleTeamCheck = function(state)
-			aimbotConfig.TeamCheck = state
+			universalAimbotConfig.TeamCheck = state
 			print("👥 Team Check: " .. (state and "ON" or "OFF"))
+		end,
+		ToggleVisibleCheck = function(state)
+			universalAimbotConfig.VisibleCheck = state
+			print("👁️ Visible Check: " .. (state and "ON" or "OFF"))
 		end,
 		Status = function()
 			print("═══════════════════════════════════════════")
-			print("🎯 AIMBOT STATUS:")
-			print("  Enabled: " .. tostring(aimbotConfig.Enabled))
-			print("  Hit Part: " .. aimbotConfig.HitPart)
-			print("  Smoothness: " .. aimbotConfig.Smoothness)
-			print("  Team Check: " .. tostring(aimbotConfig.TeamCheck))
+			print("🎯 UNIVERSAL AIMBOT STATUS:")
+			print("  Enabled: " .. tostring(universalAimbotConfig.Enabled))
+			print("  Hit Part: " .. universalAimbotConfig.HitPart)
+			print("  Smoothness: " .. universalAimbotConfig.Smoothness)
+			print("  FOV Radius: " .. universalAimbotConfig.FOVRadius)
+			print("  Team Check: " .. tostring(universalAimbotConfig.TeamCheck))
+			print("  Visible Check: " .. tostring(universalAimbotConfig.VisibleCheck))
 			print("  Keybind: L")
 			print("═══════════════════════════════════════════")
 		end
 	}
 	
-	aimbotRunning = true
+	universalAimbotRunning = true
 	
 	if Tabs.AimBot and Tabs.AimBot._updateStatus then
 		Tabs.AimBot._updateStatus()
@@ -1979,31 +2200,38 @@ function RunAimbot()
 	
 	Library:Notify({
 		Title = "Success!",
-		Description = "AimBot activated! Press L to toggle.",
+		Description = "Universal Aimbot activated! Press L to toggle.",
 		Time = 3,
 	})
 	
 	print("═══════════════════════════════════════════")
-	print("✅ AIMBOT + ANTI-CHEAT BYPASS LOADED!")
+	print("✅ UNIVERSAL AIMBOT + ANTI-CHEAT BYPASS LOADED!")
 	print("═══════════════════════════════════════════")
 	print("📌 Anti-Cheat Bypass: ACTIVE")
 	print("")
 	print("📌 Controls:")
 	print("   Press 'L' to toggle Aimbot")
-	print("   Aims at closest player's Head by default")
+	print("   Works in ANY Roblox game!")
+	print("")
+	print("📌 Features:")
+	print("   🎯 Locks camera onto player's head")
+	print("   🟣 FOV Circle (purple ring)")
+	print("   🚫 Team check enabled")
+	print("   🧱 Visible check disabled (aims through walls)")
 	print("")
 	print("📌 Console Commands:")
 	print("   _G.Aimbot.Toggle() - Toggle on/off")
 	print("   _G.Aimbot.On() - Turn on")
 	print("   _G.Aimbot.Off() - Turn off")
-	print("   _G.Aimbot.SetHitPart('part') - Change target part")
+	print("   _G.Aimbot.SetHitPart('part') - Set target part")
 	print("   _G.Aimbot.SetSmoothness(value) - Set smoothness (0-1)")
+	print("   _G.Aimbot.SetFOV(radius) - Set FOV radius")
 	print("   _G.Aimbot.ToggleTeamCheck(true/false) - Team check")
+	print("   _G.Aimbot.ToggleVisibleCheck(true/false) - Visible check")
 	print("   _G.Aimbot.Status() - Show status")
 	print("")
-	print("📌 Current Settings:")
-	print("   Hit Part: " .. aimbotConfig.HitPart)
-	print("   Status: OFF")
+	print("📌 Hit Part Options:")
+	print("   'Head', 'Torso', 'UpperTorso', 'HumanoidRootPart'")
 	print("═══════════════════════════════════════════")
 end
 
@@ -3233,7 +3461,7 @@ function LoadUISettings()
 		
 		StopNoClip()
 		StopSilentAim()
-		StopAimbot()
+		StopUniversalAimbot()
 		StopESP()
 		StopNoAnimations()
 		StopNotifications()
@@ -3275,7 +3503,7 @@ Library:OnUnload(function()
 	
 	StopNoClip()
 	StopSilentAim()
-	StopAimbot()
+	StopUniversalAimbot()
 	StopESP()
 	StopNoAnimations()
 	StopNotifications()
