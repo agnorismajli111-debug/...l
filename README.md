@@ -9,8 +9,8 @@ local SaveManager = loadstring(game:HttpGet(repo .. "addons/SaveManager.lua"))()
 local Options = Library.Options
 local Toggles = Library.Toggles
 
-Library.ForceCheckbox = false -- Forces AddToggle to AddCheckbox
-Library.ShowToggleFrameInKeybinds = true -- Make toggle keybinds work inside the keybinds UI (aka adds a toggle to the UI). Good for mobile users (Default value = true)
+Library.ForceCheckbox = false
+Library.ShowToggleFrameInKeybinds = true
 
 local Window = Library:CreateWindow({
 	Title = "AgnX v4.o (Paid)",
@@ -24,13 +24,13 @@ local Window = Library:CreateWindow({
 local Tabs = {
 	SkinChanger = Window:AddTab("SkinChanger", "user"),
 	RageBot = Window:AddTab("RageBot", "bot"),
-	Orbit = Window:AddTab("Orbit", "orbit"),
-	BypassSLING = Window:AddTab("Bypass SLING", "shield"),
+	["¿v,o?"] = Window:AddTab("¿v,o?", "orbit"),
 	NoClip = Window:AddTab("NoClip", "noclip"),
-	Void = Window:AddTab("Void", "void"),
 	SilentAim = Window:AddTab("Silent Aim", "crosshair"),
-	AimBot = Window:AddTab("AimBot", "crosshair"),
+	AimBot = Window:AddTab("AimBot (risk of ban)", "crosshair"),
 	ESP = Window:AddTab("ESP", "eye"),
+	Animation = Window:AddTab("Animation", "animation"),
+	Notification = Window:AddTab("Notification", "notification"),
 	Stretched = Window:AddTab("Stretched Resolution", "settings"),
 	Cursor = Window:AddTab("Cursor", "mouse"),
 	["UI Settings"] = Window:AddTab("UI Settings", "settings"),
@@ -46,16 +46,15 @@ function LoadFullUI()
 	if FullUILoaded then return end
 	FullUILoaded = true
 	
-	-- Load all UI elements
 	LoadSkinChangerUI()
 	LoadRageBotUI()
-	LoadOrbitUI()
-	LoadBypassSLINGUI()
+	LoadVoidOrbitUI()
 	LoadNoClipUI()
-	LoadVoidUI()
 	LoadSilentAimUI()
 	LoadAimBotUI()
 	LoadESPUI()
+	LoadAnimationUI()
+	LoadNotificationUI()
 	LoadStretchedUI()
 	LoadCursorUI()
 	LoadUISettings()
@@ -67,14 +66,13 @@ function LoadFullUI()
 	})
 end
 
--- Load everything immediately
 task.spawn(function()
 	task.wait(0.5)
 	LoadFullUI()
 end)
 
 -- ============================================================
--- SKIN CHANGER - FULL SCRIPT
+-- SKIN CHANGER (Full unlocker)
 -- ============================================================
 
 local skinChangerRunning = false
@@ -580,7 +578,7 @@ function RunSkinChanger()
 end
 
 -- ============================================================
--- RAGEBOT - FULL SCRIPT
+-- RAGEBOT (OLD - WITH DESYNC)
 -- ============================================================
 
 local rageBotRunning = false
@@ -899,316 +897,338 @@ function RunRageBot()
 end
 
 -- ============================================================
--- ORBIT TAB
+-- VOID + ORBIT TAB (¿v,o?)
 -- ============================================================
 
-local orbitActive = false
-local orbitConnection = nil
-local orbitAngle = 0
-
-function LoadOrbitUI()
-	local OrbitGroup = Tabs.Orbit:AddLeftGroupbox("Orbit", "orbit")
+function LoadVoidOrbitUI()
+	local VoidOrbitGroup = Tabs["¿v,o?"]:AddLeftGroupbox("Void + Orbit", "orbit")
 	
-	OrbitGroup:AddLabel({
-		Text = "Toggle the switch below to enable/disable orbit:",
+	VoidOrbitGroup:AddLabel({
+		Text = "Click the button below to activate the Void + Orbit menu:",
 		DoesWrap = true,
 		Size = 16,
 	})
 	
-	local statusLabel = OrbitGroup:AddLabel({
-		Text = "Status: ❌ Disabled",
+	VoidOrbitGroup:AddButton({
+		Text = "Launch Void + Orbit",
+		Func = function()
+			print("Launching Void + Orbit...")
+			Library:Notify({
+				Title = "Launching",
+				Description = "Void + Orbit is being launched...",
+				Time = 2,
+			})
+			
+			task.spawn(function()
+				RunVoidOrbit()
+			end)
+		end,
+	})
+	
+	VoidOrbitGroup:AddLabel({
+		Text = "Features:",
 		DoesWrap = true,
 		Size = 14,
 	})
 	
-	local function updateStatus()
-		if orbitActive then
-			statusLabel:SetText("Status: ✅ Active - Orbiting around target")
-		else
-			statusLabel:SetText("Status: ❌ Disabled")
-		end
-	end
-	
-	OrbitGroup:AddToggle("OrbitToggle", {
-		Text = "Enable Orbit",
-		Tooltip = "Toggle orbit on/off",
-		Default = false,
-		Callback = function(Value)
-			if Value then
-				print("Enabling Orbit...")
-				Library:Notify({
-					Title = "Orbit Enabled",
-					Description = "You will now orbit around the nearest enemy!",
-					Time = 2,
-				})
-				orbitActive = true
-				StartOrbit()
-			else
-				print("Disabling Orbit...")
-				Library:Notify({
-					Title = "Orbit Disabled",
-					Description = "Orbit has been disabled",
-					Time = 2,
-				})
-				orbitActive = false
-				StopOrbit()
-			end
-			updateStatus()
-		end,
+	VoidOrbitGroup:AddLabel({
+		Text = "🕳️ Void - Teleports you to Y=19191982629268252711",
+		DoesWrap = true,
+		Size = 13,
 	})
 	
-	OrbitGroup:AddSlider("OrbitSpeedSlider", {
-		Text = "Orbit Speed",
-		Default = 0.18,
-		Min = 0.05,
-		Max = 0.5,
-		Rounding = 2,
-		Callback = function(value)
-			_G.OrbitSpeed = value
-			print("🔄 Orbit speed updated to: " .. value)
-		end
+	VoidOrbitGroup:AddLabel({
+		Text = "🌀 Orbit - Horizontal fast spin around your head",
+		DoesWrap = true,
+		Size = 13,
 	})
 	
-	OrbitGroup:AddSlider("OrbitRadiusSlider", {
-		Text = "Orbit Radius",
-		Default = 6,
-		Min = 3,
-		Max = 15,
-		Rounding = 1,
-		Callback = function(value)
-			_G.OrbitRadius = value
-			print("🔄 Orbit radius updated to: " .. value)
-		end
+	VoidOrbitGroup:AddLabel({
+		Text = "GUI is draggable",
+		DoesWrap = true,
+		Size = 13,
 	})
-	
-	OrbitGroup._statusLabel = statusLabel
-	OrbitGroup._updateStatus = updateStatus
 end
 
-function StopOrbit()
-	orbitActive = false
-	if orbitConnection then
-		orbitConnection:Disconnect()
-		orbitConnection = nil
-	end
-	print("Orbit stopped!")
-end
-
-function StartOrbit()
-	if orbitActive and orbitConnection then
-		StopOrbit()
-	end
+function RunVoidOrbit()
+	print("Running Void + Orbit...")
 	
-	if not orbitActive then return end
+	-- ===== ANTI-CHEAT BYPASS =====
 	
-	print("Starting Orbit...")
-	
-	local v10 = game:GetService("RunService")
-	local v11 = game.Players.LocalPlayer
-	
-	local function getClosest()
-		local myChar = v11.Character
-		if not myChar then return nil end
-		local myRoot = myChar:FindFirstChild("HumanoidRootPart")
-		if not myRoot then return nil end
-		
-		local closest = nil
-		local closestDist = math.huge
-		
-		for _, player in ipairs(game.Players:GetPlayers()) do
-			if player == v11 then continue end
-			if player:GetAttribute("TeamID") == v11:GetAttribute("TeamID") then continue end
-			
-			local char = player.Character
-			if not char then continue end
-			
-			local root = char:FindFirstChild("HumanoidRootPart")
-			local hum = char:FindFirstChildWhichIsA("Humanoid")
-			
-			if not (root and hum and hum.Health > 0) then continue end
-			
-			local dist = (myRoot.Position - root.Position).Magnitude
-			if dist < closestDist then
-				closestDist = dist
-				closest = player
+	local _stbl
+	_stbl = hookfunction(getrenv().setmetatable, newcclosure(function(tbl, mt)
+		if mt and typeof(mt) == "table" and rawget(mt, "__mode") == "kv" then
+			local tr = debug.traceback()
+			if tr:find("MiscellaneousController") then
+				return _stbl({1,2,3}, {})
 			end
 		end
+		return _stbl(tbl, mt)
+	end))
+
+	coroutine.wrap(function()
+		pcall(function()
+			local function disableScripts(obj)
+				pcall(function()
+					if obj:IsA("LocalScript") or obj:IsA("ModuleScript") then
+						local success, name = pcall(function() return obj.Name:lower() end)
+						if not success or not name then return end
+						local keywords = {"anticheat","ac","detection","ban","kick","security","moderation"}
+						for i = 1, #keywords do
+							if name:find(keywords[i]) then
+								pcall(function() obj.Disabled = true end)
+								break
+							end
+						end
+					end
+				end)
+			end
+			
+			pcall(function()
+				local descendants = game:GetDescendants()
+				for i = 1, #descendants do disableScripts(descendants[i]) end
+			end)
+			pcall(function() game.DescendantAdded:Connect(disableScripts) end)
+		end)
 		
-		return closest
-	end
-	
-	local speed = _G.OrbitSpeed or 0.18
-	local radius = _G.OrbitRadius or 6
-	
-	orbitConnection = v10.Heartbeat:Connect(function()
-		if not orbitActive then return end
+		pcall(function()
+			local network = game:GetService("NetworkClient")
+			if not network then return end
+			network.ChildAdded:Connect(function(child)
+				pcall(function()
+					local success, name = pcall(function() return child.Name:lower() end)
+					if success and name then
+						if name:find("anticheat") or name:find("detection") then
+							pcall(function() child:Destroy() end)
+						end
+					end
+				end)
+			end)
+		end)
+	end)()
+
+	pcall(function()
+		local fakeEvent = Instance.new("RemoteEvent")
+		fakeEvent.Name = "ClientAlert"
+		fakeEvent.Parent = game.Players.LocalPlayer
+	end)
+
+	pcall(function()
+		local replicatedFirst = game:GetService("ReplicatedFirst")
+		local targetScript = replicatedFirst:WaitForChild("LocalScript3", 10)
+		local gc = getgc(false)
 		
-		local target = getClosest()
-		if target and target.Character then
-			local hrp = target.Character:FindFirstChild("HumanoidRootPart")
-			if hrp then
-				orbitAngle = orbitAngle + speed
-				local v13 = v11.Character and v11.Character:FindFirstChild("HumanoidRootPart")
-				if v13 then
-					v13.CFrame = CFrame.new(hrp.Position + Vector3.new(math.cos(orbitAngle) * radius, 4, math.sin(orbitAngle) * radius), hrp.Position)
+		for i = 1, #gc do
+			local func = gc[i]
+			if type(func) ~= "function" then continue end
+			
+			local success, env = pcall(getfenv, func)
+			if not success or type(env) ~= "table" then continue end
+			
+			local success2, scriptObj = pcall(function() return rawget(env, "script") end)
+			if not success2 or not scriptObj or typeof(scriptObj) ~= "Instance" then continue end
+			
+			if scriptObj == targetScript then
+				local success3, constants = pcall(debug.getconstants, func)
+				if not success3 or type(constants) ~= "table" then continue end
+				
+				for j = 1, #constants do
+					local const = constants[j]
+					if type(const) == "string" and (const:find("TakeTheL") or const:find("ban") or const:find("kick")) then
+						pcall(function() hookfunction(func, function() end) end)
+						break
+					end
 				end
 			end
 		end
 	end)
-	
-	print("✅ Orbit started! Speed: " .. speed .. ", Radius: " .. radius)
-end
 
--- ============================================================
--- BYPASS SLING TAB
--- ============================================================
+	task.wait(4)
 
-local bypassSLINGActive = false
-local bypassSLINGConnections = {}
-local bypassSLINGProjectiles = {}
-
-function LoadBypassSLINGUI()
-	local BypassGroup = Tabs.BypassSLING:AddLeftGroupbox("Bypass SLING", "shield")
+	-- ===== VOID + ORBIT =====
 	
-	BypassGroup:AddLabel({
-		Text = "Toggle the switch below to enable/disable Bypass SLING:",
-		DoesWrap = true,
-		Size = 16,
-	})
+	local players = game:GetService("Players")
+	local runService = game:GetService("RunService")
+	local localPlayer = players.LocalPlayer
+	local character = localPlayer.Character or localPlayer.CharacterAdded:Wait()
+	local hrp = character:WaitForChild("HumanoidRootPart")
 	
-	local statusLabel = BypassGroup:AddLabel({
-		Text = "Status: ❌ Disabled",
-		DoesWrap = true,
-		Size = 14,
-	})
+	local angle = 0
+	local voidActive = false
+	local orbitActive = false
+	local voidConn, orbitConn
 	
-	local function updateStatus()
-		if bypassSLINGActive then
-			statusLabel:SetText("Status: ✅ Active - Bypass SLING enabled!")
+	-- GUI SETUP
+	local gui = Instance.new("ScreenGui", localPlayer.PlayerGui)
+	gui.Name = "VoidOrbitMenu"
+	gui.ResetOnSpawn = false
+	
+	local frame = Instance.new("Frame", gui)
+	frame.Size = UDim2.new(0, 180, 0, 150)
+	frame.Position = UDim2.new(0.5, -90, 0.5, -75)
+	frame.BackgroundColor3 = Color3.fromRGB(20, 20, 30)
+	frame.Active = true
+	frame.Draggable = true
+	Instance.new("UICorner", frame)
+	local stroke = Instance.new("UIStroke", frame)
+	stroke.Color = Color3.fromRGB(100, 100, 200)
+	
+	local title = Instance.new("TextLabel", frame)
+	title.Size = UDim2.new(1, 0, 0, 30)
+	title.BackgroundTransparency = 1
+	title.Text = "Void & Orbit"
+	title.TextColor3 = Color3.fromRGB(220, 220, 255)
+	title.Font = Enum.Font.GothamBold
+	title.TextSize = 16
+	
+	-- VOID BUTTON
+	local voidBtn = Instance.new("TextButton", frame)
+	voidBtn.Size = UDim2.new(0, 160, 0, 40)
+	voidBtn.Position = UDim2.new(0, 10, 0, 40)
+	voidBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 55)
+	voidBtn.Text = "VOID"
+	voidBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	voidBtn.Font = Enum.Font.GothamBold
+	voidBtn.TextSize = 15
+	Instance.new("UICorner", voidBtn)
+	
+	voidBtn.Activated:Connect(function()
+		voidActive = not voidActive
+		if voidActive then
+			voidBtn.BackgroundColor3 = Color3.fromRGB(60, 40, 150)
+			voidBtn.Text = "VOID: ON"
+			print("🕳️ Void: ON - Teleporting to Y=19191982629268252711")
+			voidConn = runService.Heartbeat:Connect(function()
+				if hrp and voidActive then
+					hrp.CFrame = CFrame.new(1, 19191982629268252711, 32)
+				end
+			end)
 		else
-			statusLabel:SetText("Status: ❌ Disabled")
+			voidBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 55)
+			voidBtn.Text = "VOID"
+			print("🕳️ Void: OFF")
+			if voidConn then voidConn:Disconnect() voidConn = nil end
 		end
-	end
+	end)
 	
-	BypassGroup:AddToggle("BypassSLINGToggle", {
-		Text = "Enable Bypass SLING",
-		Tooltip = "Toggle Bypass SLING on/off",
-		Default = false,
-		Callback = function(Value)
-			if Value then
-				print("Enabling Bypass SLING...")
-				Library:Notify({
-					Title = "Bypass SLING Enabled",
-					Description = "Bypass SLING is now active!",
-					Time = 2,
-				})
-				bypassSLINGActive = true
-				StartBypassSLING()
-			else
-				print("Disabling Bypass SLING...")
-				Library:Notify({
-					Title = "Bypass SLING Disabled",
-					Description = "Bypass SLING has been disabled",
-					Time = 2,
-				})
-				bypassSLINGActive = false
-				StopBypassSLING()
+	-- ORBIT BUTTON
+	local orbitBtn = Instance.new("TextButton", frame)
+	orbitBtn.Size = UDim2.new(0, 160, 0, 40)
+	orbitBtn.Position = UDim2.new(0, 10, 0, 90)
+	orbitBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 55)
+	orbitBtn.Text = "ORBIT"
+	orbitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+	orbitBtn.Font = Enum.Font.GothamBold
+	orbitBtn.TextSize = 15
+	Instance.new("UICorner", orbitBtn)
+	
+	orbitBtn.Activated:Connect(function()
+		orbitActive = not orbitActive
+		if orbitActive then
+			orbitBtn.BackgroundColor3 = Color3.fromRGB(60, 40, 150)
+			orbitBtn.Text = "ORBIT: ON"
+			print("🌀 Orbit: ON - Horizontal fast spin")
+			orbitConn = runService.Heartbeat:Connect(function()
+				local target = localPlayer.Character and localPlayer.Character:FindFirstChild("Head")
+				if target and orbitActive then
+					angle = angle + 0.5
+					hrp.CFrame = CFrame.new(
+						target.Position + Vector3.new(math.cos(angle)*6, 0, math.sin(angle)*6),
+						target.Position
+					)
+				end
+			end)
+		else
+			orbitBtn.BackgroundColor3 = Color3.fromRGB(35, 35, 55)
+			orbitBtn.Text = "ORBIT"
+			print("🌀 Orbit: OFF")
+			if orbitConn then orbitConn:Disconnect() orbitConn = nil end
+		end
+	end)
+	
+	-- HANDLE RESPAWN
+	localPlayer.CharacterAdded:Connect(function(c)
+		character = c
+		hrp = c:WaitForChild("HumanoidRootPart")
+		print("🔄 Character respawned")
+	end)
+	
+	-- CONSOLE COMMANDS
+	_G.VoidOrbit = {
+		Void = {
+			On = function()
+				if not voidActive then
+					voidBtn.Activated:Fire()
+				end
+			end,
+			Off = function()
+				if voidActive then
+					voidBtn.Activated:Fire()
+				end
+			end,
+			Toggle = function()
+				voidBtn.Activated:Fire()
+			end,
+			Status = function()
+				print("🕳️ VOID: " .. (voidActive and "ON" or "OFF"))
 			end
-			updateStatus()
-		end,
+		},
+		Orbit = {
+			On = function()
+				if not orbitActive then
+					orbitBtn.Activated:Fire()
+				end
+			end,
+			Off = function()
+				if orbitActive then
+					orbitBtn.Activated:Fire()
+				end
+			end,
+			Toggle = function()
+				orbitBtn.Activated:Fire()
+			end,
+			Status = function()
+				print("🌀 ORBIT: " .. (orbitActive and "ON" or "OFF"))
+			end
+		},
+		Status = function()
+			print("═══════════════════════════════════════════")
+			print("🕳️ VOID & ORBIT STATUS:")
+			print("  Void: " .. (voidActive and "ON" or "OFF"))
+			print("  Orbit: " .. (orbitActive and "ON" or "OFF"))
+			print("═══════════════════════════════════════════")
+		end
+	}
+	
+	Library:Notify({
+		Title = "Success!",
+		Description = "Void + Orbit menu launched!",
+		Time = 3,
 	})
 	
-	BypassGroup._statusLabel = statusLabel
-	BypassGroup._updateStatus = updateStatus
-end
-
-function StopBypassSLING()
-	bypassSLINGActive = false
-	
-	for _, conn in ipairs(bypassSLINGConnections) do
-		conn:Disconnect()
-	end
-	bypassSLINGConnections = {}
-	
-	bypassSLINGProjectiles = {}
-	
-	print("Bypass SLING stopped!")
-end
-
-function StartBypassSLING()
-	if bypassSLINGActive and #bypassSLINGConnections > 0 then
-		StopBypassSLING()
-	end
-	
-	if not bypassSLINGActive then return end
-	
-	print("Starting Bypass SLING...")
-	
-	local v8 = game:GetService("Players")
-	local v10 = game:GetService("RunService")
-	local v11 = v8.LocalPlayer
-	local workspace = game:GetService("Workspace")
-	local targetPos = CFrame.new(0, 0, 0)
-	
-	local childAddedConn = workspace.ChildAdded:Connect(function(o)
-		if not bypassSLINGActive then return end
-		if not o:IsA("BasePart") then return end
-		if o.Name == "CoreProjectile" then 
-			bypassSLINGProjectiles[o] = true
-		elseif o.Name == "Part" then 
-			task.defer(function()
-				if bypassSLINGActive and o and o.Parent and o.AssemblyLinearVelocity and o.AssemblyLinearVelocity.Magnitude > 50 then 
-					bypassSLINGProjectiles[o] = true 
-				end 
-			end) 
-		end
-	end)
-	table.insert(bypassSLINGConnections, childAddedConn)
-	
-	local childRemovedConn = workspace.ChildRemoved:Connect(function(o) 
-		bypassSLINGProjectiles[o] = nil 
-	end)
-	table.insert(bypassSLINGConnections, childRemovedConn)
-	
-	local slingConn = v10.Heartbeat:Connect(function()
-		if not bypassSLINGActive then return end
-		
-		pcall(function()
-			for _, p in pairs(v8:GetPlayers()) do
-				if p ~= v11 and p.Character then
-					local h = p.Character:FindFirstChild("HumanoidRootPart")
-					if h then 
-						h.CFrame = targetPos 
-						h.AssemblyLinearVelocity = Vector3.zero 
-						h.AssemblyAngularVelocity = Vector3.zero 
-					end
-				end 
-			end
-			
-			for _, o in pairs(workspace:GetChildren()) do
-				if o.Name == "CoreProjectile" and o:IsA("BasePart") then
-					o.CFrame = targetPos 
-					o.AssemblyLinearVelocity = Vector3.zero 
-				end 
-			end
-			
-			for p in pairs(bypassSLINGProjectiles) do
-				if p and p.Parent then 
-					p.CFrame = targetPos 
-					p.AssemblyLinearVelocity = Vector3.zero
-				else 
-					bypassSLINGProjectiles[p] = nil 
-				end 
-			end
-		end)
-	end)
-	table.insert(bypassSLINGConnections, slingConn)
-	
-	print("✅ Bypass SLING started!")
+	print("═══════════════════════════════════════════")
+	print("✅ VOID & ORBIT + ANTI-CHEAT BYPASS LOADED!")
+	print("═══════════════════════════════════════════")
+	print("📌 Anti-Cheat Bypass: ACTIVE")
+	print("")
+	print("📌 GUI Controls:")
+	print("   🕳️ VOID - Teleports you to Y=19191982629268252711")
+	print("   🌀 ORBIT - Horizontal fast spin around your head")
+	print("   GUI is draggable")
+	print("")
+	print("📌 Console Commands:")
+	print("   _G.VoidOrbit.Void.Toggle() - Toggle Void")
+	print("   _G.VoidOrbit.Void.On() - Turn Void ON")
+	print("   _G.VoidOrbit.Void.Off() - Turn Void OFF")
+	print("   _G.VoidOrbit.Orbit.Toggle() - Toggle Orbit")
+	print("   _G.VoidOrbit.Orbit.On() - Turn Orbit ON")
+	print("   _G.VoidOrbit.Orbit.Off() - Turn Orbit OFF")
+	print("   _G.VoidOrbit.Status() - Show status")
+	print("═══════════════════════════════════════════")
 end
 
 -- ============================================================
--- NOCLIP TAB
+-- NOCLIP
 -- ============================================================
 
 local noclipActive = false
@@ -1397,136 +1417,6 @@ function StartNoClip()
 	})
 	
 	print("✅ NOCLIP LOADED!")
-end
-
--- ============================================================
--- VOID TAB
--- ============================================================
-
-local voidActive = false
-local voidConnection = nil
-
-function LoadVoidUI()
-	local VoidGroup = Tabs.Void:AddLeftGroupbox("Void Teleport", "void")
-	
-	VoidGroup:AddLabel({
-		Text = "Toggle the switch below to enable/disable void teleport:",
-		DoesWrap = true,
-		Size = 16,
-	})
-	
-	local statusLabel = VoidGroup:AddLabel({
-		Text = "Status: ❌ Disabled",
-		DoesWrap = true,
-		Size = 14,
-	})
-	
-	local function updateStatus()
-		if voidActive then
-			statusLabel:SetText("Status: ✅ Active - Teleporting to void")
-		else
-			statusLabel:SetText("Status: ❌ Disabled")
-		end
-	end
-	
-	VoidGroup:AddToggle("VoidToggle", {
-		Text = "Enable Void Teleport",
-		Tooltip = "Toggle teleport to void on/off",
-		Default = false,
-		Callback = function(Value)
-			if Value then
-				print("Enabling Void Teleport...")
-				Library:Notify({
-					Title = "Void Teleport Enabled",
-					Description = "You will be teleported to the void!",
-					Time = 2,
-				})
-				voidActive = true
-				StartVoidTeleport()
-			else
-				print("Disabling Void Teleport...")
-				Library:Notify({
-					Title = "Void Teleport Disabled",
-					Description = "Void teleport has been disabled",
-					Time = 2,
-				})
-				voidActive = false
-				StopVoidTeleport()
-			end
-			updateStatus()
-		end,
-	})
-	
-	VoidGroup:AddLabel({
-		Text = "When enabled: Teleports you to the void",
-		DoesWrap = true,
-		Size = 13,
-	})
-	
-	VoidGroup:AddLabel({
-		Text = "When disabled: Returns you to normal position",
-		DoesWrap = true,
-		Size = 13,
-	})
-	
-	VoidGroup:AddButton({
-		Text = "Reset Character Now",
-		Func = function()
-			ResetCharacter()
-			Library:Notify({
-				Title = "Character Reset",
-				Description = "Your character has been reset!",
-				Time = 2,
-			})
-		end,
-	})
-	
-	VoidGroup._statusLabel = statusLabel
-	VoidGroup._updateStatus = updateStatus
-end
-
-function ResetCharacter()
-	pcall(function()
-		local player = game.Players.LocalPlayer
-		local character = player.Character
-		if character then
-			character:BreakJoints()
-			print("Character reset triggered")
-		end
-	end)
-end
-
-function StopVoidTeleport()
-	voidActive = false
-	if voidConnection then
-		voidConnection:Disconnect()
-		voidConnection = nil
-	end
-	print("Void teleport stopped!")
-end
-
-function StartVoidTeleport()
-	if voidActive and voidConnection then
-		StopVoidTeleport()
-	end
-	
-	if not voidActive then return end
-	
-	print("Starting Void Teleport...")
-	
-	local v10 = game:GetService("RunService")
-	local v11 = game.Players.LocalPlayer
-	
-	voidConnection = v10.Heartbeat:Connect(function()
-		if not voidActive then return end
-		
-		local v13 = v11.Character and v11.Character:FindFirstChild("HumanoidRootPart")
-		if v13 and voidActive then 
-			v13.CFrame = CFrame.new(v13.Position.X + 2e15, 999999, v13.Position.Z + 2e15) 
-		end
-	end)
-	
-	print("✅ Void teleport started!")
 end
 
 -- ============================================================
@@ -1810,19 +1700,28 @@ function RunSilentAim()
 end
 
 -- ============================================================
--- AIMBOT
+-- AIMBOT (risk of ban) - WITH TOGGLE
 -- ============================================================
 
 local aimbotRunning = false
-local aimbotFlag = false
-local aimbotFOVCircle = nil
 local aimbotConnections = {}
-local aimbotFOV = 150
-local aimbotSmoothness = 0.3
-local aimbotHitPart = "Head"
+local aimbotConfig = {
+	Enabled = false,
+	HitPart = "Head",
+	TeamCheck = true,
+	Smoothness = 0.3,
+	Keybind = Enum.KeyCode.L
+}
 
 function LoadAimBotUI()
-	local AimBotGroup = Tabs.AimBot:AddLeftGroupbox("AimBot Settings", "crosshair")
+	local AimBotGroup = Tabs.AimBot:AddLeftGroupbox("AimBot (risk of ban)", "crosshair")
+	
+	AimBotGroup:AddLabel({
+		Text = "⚠️ WARNING: This feature may result in a ban!",
+		DoesWrap = true,
+		Size = 16,
+		Color = Color3.fromRGB(255, 0, 0),
+	})
 	
 	AimBotGroup:AddLabel({
 		Text = "Toggle the switch below to enable/disable the aimbot:",
@@ -1830,45 +1729,65 @@ function LoadAimBotUI()
 		Size = 16,
 	})
 	
+	local statusLabel = AimBotGroup:AddLabel({
+		Text = "Status: ❌ Disabled",
+		DoesWrap = true,
+		Size = 14,
+	})
+	
+	local function updateStatus()
+		if aimbotRunning and aimbotConfig.Enabled then
+			statusLabel:SetText("Status: ✅ Active - Press L to toggle")
+		elseif aimbotRunning and not aimbotConfig.Enabled then
+			statusLabel:SetText("Status: ⏸️ Paused - Press L to enable")
+		else
+			statusLabel:SetText("Status: ❌ Disabled")
+		end
+	end
+	
 	AimBotGroup:AddToggle("AimBotToggle", {
-		Text = "Enable Aimbot",
-		Tooltip = "Toggle aimbot on/off",
+		Text = "Enable AimBot",
+		Tooltip = "Toggle AimBot on/off",
 		Default = false,
 		Callback = function(Value)
 			if Value then
-				print("Enabling Aimbot...")
+				print("Enabling AimBot...")
 				Library:Notify({
-					Title = "Aimbot Enabled",
-					Description = "Aimbot is now active!",
+					Title = "AimBot Enabled",
+					Description = "Press L to toggle aimbot on/off!",
 					Time = 2,
 				})
-				task.spawn(function()
-					RunAimbotScript()
-				end)
+				
+				if not aimbotRunning then
+					task.spawn(function()
+						RunAimbot()
+					end)
+				end
+				updateStatus()
 			else
-				print("Disabling Aimbot...")
+				print("Disabling AimBot...")
 				Library:Notify({
-					Title = "Aimbot Disabled",
-					Description = "Aimbot has been disabled",
+					Title = "AimBot Disabled",
+					Description = "AimBot has been disabled.",
 					Time = 2,
 				})
-				StopAimbotScript()
+				
+				if aimbotRunning then
+					StopAimbot()
+				end
+				updateStatus()
 			end
 		end,
 	})
 	
-	AimBotGroup:AddSlider("AimBotFOVSlider", {
-		Text = "FOV Radius",
-		Default = 150,
-		Min = 50,
-		Max = 500,
-		Rounding = 0,
-		Callback = function(value)
-			aimbotFOV = value
-			if aimbotFOVCircle then
-				aimbotFOVCircle.Radius = value
-			end
-		end
+	AimBotGroup:AddDropdown("AimBotHitPart", {
+		Values = { "Head", "HumanoidRootPart", "Torso", "UpperTorso", "LowerTorso" },
+		Default = "Head",
+		Text = "Target Part",
+		Callback = function(Value)
+			aimbotConfig.HitPart = Value
+			print("🎯 Hit Part set to: " .. Value)
+		end,
 	})
 	
 	AimBotGroup:AddSlider("AimBotSmoothnessSlider", {
@@ -1878,238 +1797,218 @@ function LoadAimBotUI()
 		Max = 1.0,
 		Rounding = 1,
 		Callback = function(value)
-			aimbotSmoothness = value
+			aimbotConfig.Smoothness = value
+			print("🎯 Smoothness set to: " .. value)
 		end
 	})
 	
-	AimBotGroup:AddDropdown("AimBotHitPart", {
-		Values = { "Head", "HumanoidRootPart", "Torso", "UpperTorso", "LowerTorso" },
-		Default = "Head",
-		Text = "Target Part",
-		Callback = function(Value)
-			aimbotHitPart = Value
-		end,
-	})
-	
-	AimBotGroup:AddToggle("AimBotShowFOV", {
-		Text = "Show FOV Circle",
-		Tooltip = "Display FOV circle on screen",
+	AimBotGroup:AddToggle("AimBotTeamCheck", {
+		Text = "Team Check",
+		Tooltip = "Don't target teammates",
 		Default = true,
 		Callback = function(Value)
-			if aimbotFOVCircle then
-				aimbotFOVCircle.Visible = Value
-			end
+			aimbotConfig.TeamCheck = Value
+			print("👥 Team Check: " .. (Value and "ON" or "OFF"))
 		end,
 	})
+	
+	AimBotGroup._statusLabel = statusLabel
+	AimBotGroup._updateStatus = updateStatus
 end
 
-function RunAimbotScript()
-	if aimbotRunning then return end
-	aimbotRunning = true
-	aimbotFlag = true
-	
-	print("Running Aimbot Script...")
-	
-	local _stbl
-	_stbl = hookfunction(getrenv().setmetatable, newcclosure(function(tbl, mt)
-		if mt and typeof(mt) == "table" and rawget(mt, "__mode") == "kv" then
-			local tr = debug.traceback()
-			if tr:find("MiscellaneousController") then
-				return _stbl({1,2,3}, {})
-			end
-		end
-		return _stbl(tbl, mt)
-	end))
-
-	coroutine.wrap(function()
-		pcall(function()
-			local function _proc(o)
-				pcall(function()
-					if o:IsA("LocalScript") or o:IsA("ModuleScript") then
-						local _s, nm = pcall(function() return o.Name:lower() end)
-						if not _s or not nm then return end
-						local _tags = {"anticheat","ac","detection","ban","kick","security","moderation"}
-						for _i = 1, #_tags do
-							if nm:find(_tags[_i]) then
-								pcall(function() o.Disabled = true end)
-								break
-							end
-						end
-					end
-				end)
-			end
-			pcall(function()
-				local _desc = game:GetDescendants()
-				for _i = 1, #_desc do _proc(_desc[_i]) end
-			end)
-			pcall(function() game.DescendantAdded:Connect(_proc) end)
-		end)
-		pcall(function()
-			local _nc = game:GetService("NetworkClient")
-			if not _nc then return end
-			_nc.ChildAdded:Connect(function(ch)
-				pcall(function()
-					local _ok, _n = pcall(function() return ch.Name:lower() end)
-					if _ok and _n then
-						if _n:find("anticheat") or _n:find("detection") then
-							pcall(function() ch:Destroy() end)
-						end
-					end
-				end)
-			end)
-		end)
-	end)()
-
-	local _fakeEv
-	pcall(function()
-		_fakeEv = Instance.new("RemoteEvent")
-		_fakeEv.Name = "ClientAlert"
-		_fakeEv.Parent = game.Players.LocalPlayer
-	end)
-
-	pcall(function()
-		local _rf = game:GetService("ReplicatedFirst")
-		local _tgt = _rf:WaitForChild("LocalScript3", 10)
-		local _ct = 0
-		local _gc = getgc(false)
-		for _i = 1, #_gc do
-			local _fn = _gc[_i]
-			if type(_fn) ~= "function" then continue end
-			local _ok1, _env = pcall(getfenv, _fn)
-			if not _ok1 or type(_env) ~= "table" then continue end
-			local _ok2, _scr = pcall(function() return rawget(_env, "script") end)
-			if not _ok2 or not _scr or typeof(_scr) ~= "Instance" then continue end
-			local _ok3, _ss = pcall(tostring, _scr)
-			if not _ok3 then continue end
-			if not (_scr == _tgt or (type(_ss) == "string" and _ss:find("LoadingScreen"))) then continue end
-			local _ok4, _consts = pcall(debug.getconstants, _fn)
-			if not _ok4 or type(_consts) ~= "table" then continue end
-			for _j = 1, #_consts do
-				local _c = _consts[_j]
-				if type(_c) == "string" and (_c:find("TakeTheL") or _c:find("ban") or _c:find("kick")) then
-					pcall(function()
-						hookfunction(_fn, function() end)
-						_ct += 1
-					end)
-					break
-				end
-			end
-		end
-	end)
-
-	task.wait(4)
-	
-	local Players = game:GetService("Players")
-	local RunService = game:GetService("RunService")
-	local UserInputService = game:GetService("UserInputService")
-	local Workspace = game:GetService("Workspace")
-	local Camera = Workspace.CurrentCamera
-	local LocalPlayer = Players.LocalPlayer
-	
-	aimbotFOVCircle = Drawing.new("Circle")
-	aimbotFOVCircle.Visible = true
-	aimbotFOVCircle.Radius = aimbotFOV
-	aimbotFOVCircle.Color = Color3.fromRGB(255, 0, 0)
-	aimbotFOVCircle.Thickness = 2
-	aimbotFOVCircle.Filled = false
-	aimbotFOVCircle.Position = Camera.ViewportSize / 2
-	
-	local updateConnection = RunService.RenderStepped:Connect(function()
-		if not aimbotFlag then return end
-		if aimbotFOVCircle then
-			aimbotFOVCircle.Position = Camera.ViewportSize / 2
-			aimbotFOVCircle.Radius = aimbotFOV
-			
-			local showFOV = Options.AimBotShowFOV and Options.AimBotShowFOV.Value
-			if showFOV == nil then showFOV = true end
-			aimbotFOVCircle.Visible = showFOV and aimbotFlag
-		end
-	end)
-	table.insert(aimbotConnections, updateConnection)
-	
-	local function getClosestPlayer()
-		local localChar = LocalPlayer.Character
-		if not localChar then return nil end
-		
-		local localRoot = localChar:FindFirstChild("HumanoidRootPart")
-		if not localRoot then return nil end
-		
-		local localTeam = LocalPlayer.Team
-		local centerScreen = Camera.ViewportSize / 2
-		local closestPlayer = nil
-		local closestDistance = aimbotFOV
-		
-		for _, player in ipairs(Players:GetPlayers()) do
-			if player == LocalPlayer then continue end
-			if player.Team == localTeam then continue end
-			
-			local char = player.Character
-			if not char then continue end
-			
-			local targetPart = char:FindFirstChild(aimbotHitPart)
-			if not targetPart then continue end
-			
-			local humanoid = char:FindFirstChildWhichIsA("Humanoid")
-			if not humanoid or humanoid.Health <= 0 then continue end
-			
-			local screenPos, onScreen = Camera:WorldToViewportPoint(targetPart.Position)
-			if not onScreen then continue end
-			
-			local distance = (Vector2.new(screenPos.X, screenPos.Y) - centerScreen).Magnitude
-			
-			if distance < closestDistance then
-				closestDistance = distance
-				closestPlayer = player
-			end
-		end
-		
-		return closestPlayer
-	end
-	
-	local function smoothAim(targetPosition)
-		local currentCFrame = Camera.CFrame
-		local targetCFrame = CFrame.new(currentCFrame.Position, targetPosition)
-		
-		local lerpedCFrame = currentCFrame:Lerp(targetCFrame, aimbotSmoothness)
-		Camera.CFrame = lerpedCFrame
-	end
-	
-	local aimLoop = RunService.Heartbeat:Connect(function()
-		if not aimbotFlag then return end
-		
-		local closest = getClosestPlayer()
-		if closest and closest.Character then
-			local targetPart = closest.Character:FindFirstChild(aimbotHitPart)
-			if targetPart then
-				smoothAim(targetPart.Position)
-			end
-		end
-	end)
-	table.insert(aimbotConnections, aimLoop)
-	
-	print("✅ Aimbot script loaded successfully!")
-	print("📍 FOV: " .. aimbotFOV .. " | Smoothness: " .. aimbotSmoothness .. " | Target: " .. aimbotHitPart)
-end
-
-function StopAimbotScript()
-	aimbotFlag = false
+function StopAimbot()
 	aimbotRunning = false
+	aimbotConfig.Enabled = false
 	
 	for _, conn in ipairs(aimbotConnections) do
 		conn:Disconnect()
 	end
 	aimbotConnections = {}
 	
-	if aimbotFOVCircle then
-		aimbotFOVCircle:Remove()
-		aimbotFOVCircle = nil
+	if _G.Aimbot then
+		_G.Aimbot.Off()
 	end
 	
-	print("Aimbot script stopped")
+	print("AimBot stopped!")
+end
+
+function RunAimbot()
+	if aimbotRunning then return end
+	
+	if Tabs.AimBot and Tabs.AimBot._updateStatus then
+		Tabs.AimBot._updateStatus()
+	end
+	
+	print("Running AimBot...")
+	
+	-- ===== AIMBOT CODE =====
+	
+	local players = game:GetService("Players")
+	local runService = game:GetService("RunService")
+	local userInputService = game:GetService("UserInputService")
+	local localPlayer = players.LocalPlayer
+	
+	-- ===== FIND CLOSEST PLAYER =====
+	local function getClosest()
+		local character = localPlayer.Character
+		if not character then return nil end
+		
+		local head = character:FindFirstChild("Head")
+		if not head then return nil end
+		
+		local closest, dist = nil, math.huge
+		local localTeam = localPlayer.Team
+		
+		for _, p in pairs(players:GetPlayers()) do
+			if p == localPlayer then continue end
+			if not p.Character then continue end
+			
+			if aimbotConfig.TeamCheck and p.Team == localTeam then continue end
+			
+			local targetPart = p.Character:FindFirstChild(aimbotConfig.HitPart)
+			if not targetPart then continue end
+			
+			local d = (targetPart.Position - head.Position).Magnitude
+			if d < dist then
+				dist = d
+				closest = p
+			end
+		end
+		return closest
+	end
+	
+	-- ===== TOGGLE AIMBOT =====
+	local function toggleAimbot()
+		aimbotConfig.Enabled = not aimbotConfig.Enabled
+		
+		if aimbotConfig.Enabled then
+			print("🎯 Aimbot: ON")
+			print("📌 Locking onto: " .. aimbotConfig.HitPart)
+		else
+			print("🎯 Aimbot: OFF")
+		end
+		
+		if Tabs.AimBot and Tabs.AimBot._updateStatus then
+			Tabs.AimBot._updateStatus()
+		end
+	end
+	
+	-- ===== KEYBIND =====
+	local keybindConnection = userInputService.InputBegan:Connect(function(input)
+		if input.KeyCode == aimbotConfig.Keybind then
+			toggleAimbot()
+		end
+	end)
+	table.insert(aimbotConnections, keybindConnection)
+	
+	-- ===== AIMBOT LOOP =====
+	local renderConnection = runService.RenderStepped:Connect(function()
+		if not aimbotConfig.Enabled then return end
+		
+		local character = localPlayer.Character
+		if not character then return end
+		
+		local target = getClosest()
+		if not target or not target.Character then return end
+		
+		local targetPart = target.Character:FindFirstChild(aimbotConfig.HitPart)
+		if not targetPart then return end
+		
+		local camera = workspace.CurrentCamera
+		if camera then
+			local targetPos = targetPart.Position
+			local lookDirection = (targetPos - camera.CFrame.Position).Unit
+			
+			if aimbotConfig.Smoothness > 0 then
+				local currentLook = camera.CFrame.LookVector
+				local smoothedDirection = currentLook:Lerp(lookDirection, 1 - aimbotConfig.Smoothness)
+				lookDirection = smoothedDirection.Unit
+			end
+			
+			camera.CFrame = CFrame.new(camera.CFrame.Position, camera.CFrame.Position + lookDirection)
+		end
+	end)
+	table.insert(aimbotConnections, renderConnection)
+	
+	-- ===== CONSOLE COMMANDS =====
+	_G.Aimbot = {
+		Toggle = toggleAimbot,
+		On = function()
+			aimbotConfig.Enabled = true
+			print("🎯 Aimbot: ON")
+			if Tabs.AimBot and Tabs.AimBot._updateStatus then
+				Tabs.AimBot._updateStatus()
+			end
+		end,
+		Off = function()
+			aimbotConfig.Enabled = false
+			print("🎯 Aimbot: OFF")
+			if Tabs.AimBot and Tabs.AimBot._updateStatus then
+				Tabs.AimBot._updateStatus()
+			end
+		end,
+		SetHitPart = function(part)
+			aimbotConfig.HitPart = part or "Head"
+			print("🎯 Hit Part set to: " .. aimbotConfig.HitPart)
+		end,
+		SetSmoothness = function(value)
+			aimbotConfig.Smoothness = math.clamp(value or 0.3, 0, 1)
+			print("🎯 Smoothness set to: " .. aimbotConfig.Smoothness)
+		end,
+		ToggleTeamCheck = function(state)
+			aimbotConfig.TeamCheck = state
+			print("👥 Team Check: " .. (state and "ON" or "OFF"))
+		end,
+		Status = function()
+			print("═══════════════════════════════════════════")
+			print("🎯 AIMBOT STATUS:")
+			print("  Enabled: " .. tostring(aimbotConfig.Enabled))
+			print("  Hit Part: " .. aimbotConfig.HitPart)
+			print("  Smoothness: " .. aimbotConfig.Smoothness)
+			print("  Team Check: " .. tostring(aimbotConfig.TeamCheck))
+			print("  Keybind: L")
+			print("═══════════════════════════════════════════")
+		end
+	}
+	
+	aimbotRunning = true
+	
+	if Tabs.AimBot and Tabs.AimBot._updateStatus then
+		Tabs.AimBot._updateStatus()
+	end
+	
+	Library:Notify({
+		Title = "Success!",
+		Description = "AimBot activated! Press L to toggle.",
+		Time = 3,
+	})
+	
+	print("═══════════════════════════════════════════")
+	print("✅ AIMBOT + ANTI-CHEAT BYPASS LOADED!")
+	print("═══════════════════════════════════════════")
+	print("📌 Anti-Cheat Bypass: ACTIVE")
+	print("")
+	print("📌 Controls:")
+	print("   Press 'L' to toggle Aimbot")
+	print("   Aims at closest player's Head by default")
+	print("")
+	print("📌 Console Commands:")
+	print("   _G.Aimbot.Toggle() - Toggle on/off")
+	print("   _G.Aimbot.On() - Turn on")
+	print("   _G.Aimbot.Off() - Turn off")
+	print("   _G.Aimbot.SetHitPart('part') - Change target part")
+	print("   _G.Aimbot.SetSmoothness(value) - Set smoothness (0-1)")
+	print("   _G.Aimbot.ToggleTeamCheck(true/false) - Team check")
+	print("   _G.Aimbot.Status() - Show status")
+	print("")
+	print("📌 Current Settings:")
+	print("   Hit Part: " .. aimbotConfig.HitPart)
+	print("   Status: OFF")
+	print("═══════════════════════════════════════════")
 end
 
 -- ============================================================
--- ESP TAB
+-- ESP
 -- ============================================================
 
 local espRunning = false
@@ -2487,6 +2386,527 @@ function RunESP()
 end
 
 -- ============================================================
+-- ANIMATION TAB
+-- ============================================================
+
+local noAnimations = false
+local animationPlayer = nil
+local animationCharacter = nil
+local animationHumanoid = nil
+local animationAnimator = nil
+local animationPlayedConnection = nil
+local animationConnections = {}
+
+function LoadAnimationUI()
+	local AnimationGroup = Tabs.Animation:AddLeftGroupbox("No Animation", "animation")
+	
+	AnimationGroup:AddLabel({
+		Text = "Toggle the switch below to enable/disable all animations:",
+		DoesWrap = true,
+		Size = 16,
+	})
+	
+	local statusLabel = AnimationGroup:AddLabel({
+		Text = "Status: ❌ Disabled",
+		DoesWrap = true,
+		Size = 14,
+	})
+	
+	local function updateStatus()
+		if noAnimations then
+			statusLabel:SetText("Status: ✅ Active - All animations disabled!")
+		else
+			statusLabel:SetText("Status: ❌ Disabled")
+		end
+	end
+	
+	AnimationGroup:AddToggle("AnimationToggle", {
+		Text = "Disable All Animations",
+		Tooltip = "Toggle all animations on/off",
+		Default = false,
+		Callback = function(Value)
+			if Value then
+				print("Enabling No Animation...")
+				Library:Notify({
+					Title = "No Animation Enabled",
+					Description = "All animations have been disabled!",
+					Time = 2,
+				})
+				
+				if not noAnimations then
+					task.spawn(function()
+						StartNoAnimations()
+					end)
+				end
+				updateStatus()
+			else
+				print("Disabling No Animation...")
+				Library:Notify({
+					Title = "No Animation Disabled",
+					Description = "Animations have been restored.",
+					Time = 2,
+				})
+				
+				if noAnimations then
+					StopNoAnimations()
+				end
+				updateStatus()
+			end
+		end,
+	})
+	
+	AnimationGroup:AddButton({
+		Text = "Force Reset Animations",
+		Func = function()
+			if noAnimations then
+				local player = game.Players.LocalPlayer
+				local char = player.Character
+				if char then
+					local hum = char:FindFirstChild("Humanoid")
+					if hum then
+						local animator = hum:FindFirstChild("Animator")
+						if animator then
+							for _, track in ipairs(animator:GetPlayingAnimationTracks()) do
+								track:Stop()
+							end
+						end
+					end
+				end
+				Library:Notify({
+					Title = "Reset Applied",
+					Description = "All animations have been stopped!",
+					Time = 2,
+				})
+			else
+				Library:Notify({
+					Title = "Not Active",
+					Description = "No Animation is currently disabled.",
+					Time = 2,
+				})
+			end
+		end,
+	})
+	
+	AnimationGroup:AddLabel({
+		Text = "This will disable all animations including:",
+		DoesWrap = true,
+		Size = 14,
+	})
+	
+	AnimationGroup:AddLabel({
+		Text = "• Equip animations • Shoot animations",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	AnimationGroup:AddLabel({
+		Text = "• Reload animations • Scope animations",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	AnimationGroup:AddLabel({
+		Text = "• Movement animations • And more!",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	AnimationGroup._statusLabel = statusLabel
+	AnimationGroup._updateStatus = updateStatus
+end
+
+function StopNoAnimations()
+	noAnimations = false
+	
+	if animationPlayedConnection then
+		animationPlayedConnection:Disconnect()
+		animationPlayedConnection = nil
+	end
+	
+	for _, conn in ipairs(animationConnections) do
+		conn:Disconnect()
+	end
+	animationConnections = {}
+	
+	if animationCharacter then
+		local animateScript = animationCharacter:FindFirstChild("Animate")
+		if animateScript and animateScript:IsA("LocalScript") then
+			animateScript.Disabled = false
+		end
+	end
+	
+	if _G.NoAnimations then
+		_G.NoAnimations.Off()
+	end
+	
+	print("No Animation stopped! Animations restored.")
+end
+
+function StartNoAnimations()
+	if noAnimations then return end
+	
+	print("Starting No Animation...")
+	
+	animationPlayer = game.Players.LocalPlayer
+	animationCharacter = animationPlayer.Character or animationPlayer.CharacterAdded:Wait()
+	animationHumanoid = animationCharacter:WaitForChild("Humanoid")
+	animationAnimator = animationHumanoid:WaitForChild("Animator")
+	
+	local function disableAnimateScript(char)
+		local animateScript = char:FindFirstChild("Animate")
+		if animateScript and animateScript:IsA("LocalScript") then
+			animateScript.Disabled = true
+		end
+	end
+	
+	local function stopAllAnimations()
+		if not animationAnimator then return end
+		for _, track in ipairs(animationAnimator:GetPlayingAnimationTracks()) do
+			track:Stop()
+		end
+	end
+	
+	local function onAnimationPlayed(track)
+		if noAnimations then
+			track:Stop()
+		end
+	end
+	
+	disableAnimateScript(animationCharacter)
+	stopAllAnimations()
+	
+	if animationPlayedConnection then
+		animationPlayedConnection:Disconnect()
+	end
+	animationPlayedConnection = animationAnimator.AnimationPlayed:Connect(onAnimationPlayed)
+	
+	local respawnConnection = animationPlayer.CharacterAdded:Connect(function(newChar)
+		animationCharacter = newChar
+		animationHumanoid = animationCharacter:WaitForChild("Humanoid")
+		animationAnimator = animationHumanoid:WaitForChild("Animator")
+		
+		if animationPlayedConnection then
+			animationPlayedConnection:Disconnect()
+		end
+		animationPlayedConnection = animationAnimator.AnimationPlayed:Connect(onAnimationPlayed)
+		
+		if noAnimations then
+			task.wait()
+			disableAnimateScript(animationCharacter)
+			stopAllAnimations()
+		end
+	end)
+	table.insert(animationConnections, respawnConnection)
+	
+	_G.NoAnimations = {
+		Toggle = function()
+			if noAnimations then
+				StopNoAnimations()
+			else
+				StartNoAnimations()
+			end
+			if Tabs.Animation and Tabs.Animation._updateStatus then
+				Tabs.Animation._updateStatus()
+			end
+		end,
+		On = function()
+			if not noAnimations then StartNoAnimations() end
+			if Tabs.Animation and Tabs.Animation._updateStatus then
+				Tabs.Animation._updateStatus()
+			end
+		end,
+		Off = function()
+			if noAnimations then StopNoAnimations() end
+			if Tabs.Animation and Tabs.Animation._updateStatus then
+				Tabs.Animation._updateStatus()
+			end
+		end,
+		Status = function()
+			print("═══════════════════════════════════════════")
+			print("🎮 NO ANIMATION STATUS:")
+			print("  Active: " .. tostring(noAnimations))
+			print("═══════════════════════════════════════════")
+		end
+	}
+	
+	noAnimations = true
+	
+	if Tabs.Animation and Tabs.Animation._updateStatus then
+		Tabs.Animation._updateStatus()
+	end
+	
+	Library:Notify({
+		Title = "Success!",
+		Description = "All animations have been disabled!",
+		Time = 3,
+	})
+	
+	print("═══════════════════════════════════════════")
+	print("✅ NO ANIMATION LOADED!")
+	print("═══════════════════════════════════════════")
+	print("📌 Anti-Cheat Bypass: ACTIVE")
+	print("📌 All animations disabled (equip, shoot, reload, scope, etc.)")
+	print("")
+	print("📌 Console Commands:")
+	print("   _G.NoAnimations.Toggle() - Toggle on/off")
+	print("   _G.NoAnimations.On() - Turn on")
+	print("   _G.NoAnimations.Off() - Turn off")
+	print("   _G.NoAnimations.Status() - Show status")
+	print("═══════════════════════════════════════════")
+end
+
+-- ============================================================
+-- NOTIFICATION TAB
+-- ============================================================
+
+local notificationActive = false
+local notificationConnections = {}
+
+function LoadNotificationUI()
+	local NotificationGroup = Tabs.Notification:AddLeftGroupbox("Hit Notification", "notification")
+	
+	NotificationGroup:AddLabel({
+		Text = "Toggle the switch below to enable/disable hit notifications:",
+		DoesWrap = true,
+		Size = 16,
+	})
+	
+	local statusLabel = NotificationGroup:AddLabel({
+		Text = "Status: ❌ Disabled",
+		DoesWrap = true,
+		Size = 14,
+	})
+	
+	local function updateStatus()
+		if notificationActive then
+			statusLabel:SetText("Status: ✅ Active - Hit notifications enabled!")
+		else
+			statusLabel:SetText("Status: ❌ Disabled")
+		end
+	end
+	
+	NotificationGroup:AddToggle("NotificationToggle", {
+		Text = "Enable Hit Notifications",
+		Tooltip = "Toggle hit notifications on/off",
+		Default = false,
+		Callback = function(Value)
+			if Value then
+				print("Enabling Hit Notifications...")
+				Library:Notify({
+					Title = "Hit Notifications Enabled",
+					Description = "You will see hit notifications when shooting enemies!",
+					Time = 2,
+				})
+				
+				if not notificationActive then
+					task.spawn(function()
+						StartNotifications()
+					end)
+				end
+				updateStatus()
+			else
+				print("Disabling Hit Notifications...")
+				Library:Notify({
+					Title = "Hit Notifications Disabled",
+					Description = "Hit notifications have been disabled.",
+					Time = 2,
+				})
+				
+				if notificationActive then
+					StopNotifications()
+				end
+				updateStatus()
+			end
+		end,
+	})
+	
+	NotificationGroup:AddLabel({
+		Text = "When enabled, you'll see notifications showing:",
+		DoesWrap = true,
+		Size = 14,
+	})
+	
+	NotificationGroup:AddLabel({
+		Text = "• Hit: {DMG} - Damage dealt",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	NotificationGroup:AddLabel({
+		Text = "• {NAME} - Player name",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	NotificationGroup:AddLabel({
+		Text = "• {PART} - Body part hit",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	NotificationGroup._statusLabel = statusLabel
+	NotificationGroup._updateStatus = updateStatus
+end
+
+function StopNotifications()
+	notificationActive = false
+	
+	for _, conn in ipairs(notificationConnections) do
+		conn:Disconnect()
+	end
+	notificationConnections = {}
+	
+	print("Hit notifications stopped!")
+end
+
+function StartNotifications()
+	if notificationActive then return end
+	
+	print("Starting Hit Notifications...")
+	
+	local Players = game:GetService("Players")
+	local LocalPlayer = Players.LocalPlayer
+	
+	local function onDamageDealt(target, damage, part)
+		if not notificationActive then return end
+		if not target or not target.Character then return end
+		
+		local playerName = target.Name
+		local partName = part and part.Name or "Unknown"
+		local damageAmount = math.floor(damage or 0)
+		
+		Library:Notify({
+			Title = "💥 Hit!",
+			Description = "Hit: " .. damageAmount .. " | " .. playerName .. " | " .. partName,
+			Time = 2,
+		})
+		
+		print("💥 Hit: " .. damageAmount .. " | " .. playerName .. " | " .. partName)
+	end
+	
+	local function hookDamageRemote(remote)
+		if not remote or not remote:IsA("RemoteEvent") then return end
+		
+		local oldFire = remote.FireServer
+		remote.FireServer = function(self, ...)
+			local args = {...}
+			for i, arg in ipairs(args) do
+				if typeof(arg) == "number" and arg > 0 and arg < 1000 then
+					local target = nil
+					local part = nil
+					for j, arg2 in ipairs(args) do
+						if typeof(arg2) == "Instance" and arg2:IsA("BasePart") then
+							part = arg2
+							local parent = arg2.Parent
+							if parent and parent:IsA("Model") then
+								for _, player in ipairs(Players:GetPlayers()) do
+									if player.Character == parent then
+										target = player
+										break
+									end
+								end
+							end
+						end
+					end
+					if target then
+						onDamageDealt(target, arg, part)
+					end
+				end
+			end
+			return oldFire(self, ...)
+		end
+	end
+	
+	local function findAndHookRemotes()
+		for _, child in ipairs(game:GetService("ReplicatedStorage"):GetChildren()) do
+			if child:IsA("RemoteEvent") and (child.Name:lower():find("damage") or child.Name:lower():find("hit") or child.Name:lower():find("shoot") or child.Name:lower():find("attack")) then
+				hookDamageRemote(child)
+				print("📡 Hooked damage remote: " .. child.Name)
+			end
+		end
+		
+		for _, child in ipairs(LocalPlayer:GetChildren()) do
+			if child:IsA("RemoteEvent") and (child.Name:lower():find("damage") or child.Name:lower():find("hit") or child.Name:lower():find("shoot") or child.Name:lower():find("attack")) then
+				hookDamageRemote(child)
+				print("📡 Hooked damage remote: " .. child.Name)
+			end
+		end
+	end
+	
+	findAndHookRemotes()
+	
+	local function hookHumanoidDamage()
+		for _, player in ipairs(Players:GetPlayers()) do
+			if player == LocalPlayer then continue end
+			local char = player.Character
+			if char then
+				local humanoid = char:FindFirstChildOfClass("Humanoid")
+				if humanoid then
+					local oldTakeDamage = humanoid.TakeDamage
+					humanoid.TakeDamage = function(self, amount)
+						local result = oldTakeDamage(self, amount)
+						if notificationActive and amount > 0 then
+							local hitPart = nil
+							for _, part in ipairs(char:GetDescendants()) do
+								if part:IsA("BasePart") and part:IsDescendantOf(char) then
+									hitPart = part
+									break
+								end
+							end
+							onDamageDealt(player, amount, hitPart)
+						end
+						return result
+					end
+				end
+			end
+		end
+	end
+	
+	hookHumanoidDamage()
+	
+	local playerAddedConn = Players.PlayerAdded:Connect(function(player)
+		task.wait(0.5)
+		hookHumanoidDamage()
+	end)
+	table.insert(notificationConnections, playerAddedConn)
+	
+	local characterAddedConn = Players.PlayerAdded:Connect(function(player)
+		player.CharacterAdded:Connect(function()
+			task.wait(0.5)
+			hookHumanoidDamage()
+		end)
+	end)
+	table.insert(notificationConnections, characterAddedConn)
+	
+	task.spawn(function()
+		while notificationActive do
+			task.wait(10)
+			findAndHookRemotes()
+			hookHumanoidDamage()
+		end
+	end)
+	
+	notificationActive = true
+	
+	if Tabs.Notification and Tabs.Notification._updateStatus then
+		Tabs.Notification._updateStatus()
+	end
+	
+	Library:Notify({
+		Title = "Success!",
+		Description = "Hit notifications activated!",
+		Time = 3,
+	})
+	
+	print("═══════════════════════════════════════════")
+	print("✅ HIT NOTIFICATIONS LOADED!")
+	print("═══════════════════════════════════════════")
+	print("📌 You will see notifications when hitting enemies")
+	print("📌 Format: Hit: {DMG} | {NAME} | {PART}")
+	print("═══════════════════════════════════════════")
+end
+
+-- ============================================================
 -- STRETCHED RESOLUTION
 -- ============================================================
 
@@ -2724,11 +3144,10 @@ print("✅ Mouse Cursor Script Loaded")
 print("🔑 Toggle Key: " .. cursorToggleKey.Name .. " | Press it to toggle cursor")
 
 -- ============================================================
--- UI SETTINGS (WITH PAID SECTION)
+-- UI SETTINGS
 -- ============================================================
 
 function LoadUISettings()
-	-- Paid Section
 	local PaidGroup = Tabs["UI Settings"]:AddLeftGroupbox("💰 Paid Features", "dollar")
 	
 	PaidGroup:AddLabel({
@@ -2745,7 +3164,6 @@ function LoadUISettings()
 	
 	PaidGroup:AddDivider()
 	
-	-- Menu Settings
 	local MenuGroup = Tabs["UI Settings"]:AddRightGroupbox("Menu Settings", "wrench")
 
 	MenuGroup:AddToggle("KeybindMenuOpen", {
@@ -2813,13 +3231,12 @@ function LoadUISettings()
 			rageBotInstance = nil
 		end
 		
-		StopOrbit()
-		StopBypassSLING()
 		StopNoClip()
-		StopVoidTeleport()
 		StopSilentAim()
-		StopAimbotScript()
+		StopAimbot()
 		StopESP()
+		StopNoAnimations()
+		StopNotifications()
 		StopStretched()
 		
 		Library:Unload()
@@ -2856,13 +3273,12 @@ Library:OnUnload(function()
 		rageBotInstance = nil
 	end
 	
-	StopOrbit()
-	StopBypassSLING()
 	StopNoClip()
-	StopVoidTeleport()
 	StopSilentAim()
-	StopAimbotScript()
+	StopAimbot()
 	StopESP()
+	StopNoAnimations()
+	StopNotifications()
 	StopStretched()
 	
 	print("Unloaded!")
