@@ -12,6 +12,294 @@ local Toggles = Library.Toggles
 Library.ForceCheckbox = false
 Library.ShowToggleFrameInKeybinds = true
 
+-- ============================================================
+-- EXECUTOR DETECTION & FOLDER CREATION
+-- ============================================================
+
+local function detectExecutor()
+    local executorName = "Unknown"
+    local isDelta = false
+    local isScriptWare = false
+    local isSynapse = false
+    local isKrnl = false
+    local isElectron = false
+    local isFluxus = false
+    local isArceusX = false
+    local isVegaX = false
+    local isHydrogen = false
+    local isCodex = false
+    local isSirius = false
+    local isCalamari = false
+    local isOxygenU = false
+    local isXeno = false
+    local isZeno = false
+    local isCyan = false
+    local isSwift = false
+    local isAWP = false
+    local isElysian = false
+    local isValyse = false
+    local isFree = false
+    
+    -- Check for common executor identifiers
+    pcall(function()
+        -- Delta
+        if getexecutorname and getexecutorname() == "Delta" then
+            isDelta = true
+            executorName = "Delta"
+        end
+        
+        -- ScriptWare
+        if syn and syn.request then
+            isScriptWare = true
+            executorName = "ScriptWare"
+        end
+        
+        -- Synapse X
+        if synapse_x or syn then
+            isSynapse = true
+            executorName = "Synapse X"
+        end
+        
+        -- Krnl
+        if krnl and krnl.load then
+            isKrnl = true
+            executorName = "Krnl"
+        end
+        
+        -- Electron
+        if electron and electron.load then
+            isElectron = true
+            executorName = "Electron"
+        end
+        
+        -- Fluxus
+        if fluxus and fluxus.load then
+            isFluxus = true
+            executorName = "Fluxus"
+        end
+        
+        -- Arceus X
+        if arceus_x or arceus then
+            isArceusX = true
+            executorName = "Arceus X"
+        end
+        
+        -- Vega X
+        if vega_x or vega then
+            isVegaX = true
+            executorName = "Vega X"
+        end
+        
+        -- Hydrogen
+        if hydrogen and hydrogen.load then
+            isHydrogen = true
+            executorName = "Hydrogen"
+        end
+        
+        -- Codex
+        if codex and codex.load then
+            isCodex = true
+            executorName = "Codex"
+        end
+        
+        -- Sirius
+        if sirius and sirius.load then
+            isSirius = true
+            executorName = "Sirius"
+        end
+        
+        -- Calamari
+        if calamari and calamari.load then
+            isCalamari = true
+            executorName = "Calamari"
+        end
+        
+        -- Oxygen U
+        if oxygen_u or oxygen then
+            isOxygenU = true
+            executorName = "Oxygen U"
+        end
+        
+        -- Xeno
+        if xeno and xeno.load then
+            isXeno = true
+            executorName = "Xeno"
+        end
+        
+        -- Zeno
+        if zeno and zeno.load then
+            isZeno = true
+            executorName = "Zeno"
+        end
+        
+        -- Cyan
+        if cyan and cyan.load then
+            isCyan = true
+            executorName = "Cyan"
+        end
+        
+        -- Swift
+        if swift and swift.load then
+            isSwift = true
+            executorName = "Swift"
+        end
+        
+        -- AWP
+        if awp and awp.load then
+            isAWP = true
+            executorName = "AWP"
+        end
+        
+        -- Elysian
+        if elysian and elysian.load then
+            isElysian = true
+            executorName = "Elysian"
+        end
+        
+        -- Valyse
+        if valyse and valyse.load then
+            isValyse = true
+            executorName = "Valyse"
+        end
+        
+        -- Check if it's a free executor (by checking if a common free function exists)
+        if not isDelta and not isScriptWare and not isSynapse and not isKrnl and 
+           not isElectron and not isFluxus and not isArceusX and not isVegaX and
+           not isHydrogen and not isCodex and not isSirius and not isCalamari and
+           not isOxygenU and not isXeno and not isZeno and not isCyan and
+           not isSwift and not isAWP and not isElysian and not isValyse then
+            isFree = true
+            executorName = "Unknown Executor"
+        end
+    end)
+    
+    return {
+        Name = executorName,
+        IsDelta = isDelta,
+        IsScriptWare = isScriptWare,
+        IsSynapse = isSynapse,
+        IsKrnl = isKrnl,
+        IsElectron = isElectron,
+        IsFluxus = isFluxus,
+        IsArceusX = isArceusX,
+        IsVegaX = isVegaX,
+        IsHydrogen = isHydrogen,
+        IsCodex = isCodex,
+        IsSirius = isSirius,
+        IsCalamari = isCalamari,
+        IsOxygenU = isOxygenU,
+        IsXeno = isXeno,
+        IsZeno = isZeno,
+        IsCyan = isCyan,
+        IsSwift = isSwift,
+        IsAWP = isAWP,
+        IsElysian = isElysian,
+        IsValyse = isValyse,
+        IsFree = isFree
+    }
+end
+
+-- Create AgnX folder in workspace
+local function createAgnXFolder()
+    pcall(function()
+        local workspace = game:GetService("Workspace")
+        local executorInfo = detectExecutor()
+        
+        -- Create the AgnX folder
+        local agnxFolder = Instance.new("Folder")
+        agnxFolder.Name = "AgnX"
+        agnxFolder.Parent = workspace
+        
+        -- Create subfolders for organization
+        local scriptsFolder = Instance.new("Folder")
+        scriptsFolder.Name = "Scripts"
+        scriptsFolder.Parent = agnxFolder
+        
+        local configFolder = Instance.new("Folder")
+        configFolder.Name = "Config"
+        configFolder.Parent = agnxFolder
+        
+        local logsFolder = Instance.new("Folder")
+        logsFolder.Name = "Logs"
+        logsFolder.Parent = agnxFolder
+        
+        -- Store executor info in the folder
+        local executorInfoValue = Instance.new("StringValue")
+        executorInfoValue.Name = "ExecutorInfo"
+        executorInfoValue.Value = "Executor: " .. executorInfo.Name .. " | Loaded: " .. os.date("%Y-%m-%d %H:%M:%S")
+        executorInfoValue.Parent = agnxFolder
+        
+        -- Store version info
+        local versionValue = Instance.new("StringValue")
+        versionValue.Name = "Version"
+        versionValue.Value = "AgnX v4.0 (Paid)"
+        versionValue.Parent = agnxFolder
+        
+        -- Store executor type
+        local executorType = Instance.new("StringValue")
+        executorType.Name = "ExecutorType"
+        if executorInfo.IsDelta then
+            executorType.Value = "Delta"
+        elseif executorInfo.IsScriptWare then
+            executorType.Value = "ScriptWare"
+        elseif executorInfo.IsSynapse then
+            executorType.Value = "Synapse X"
+        elseif executorInfo.IsKrnl then
+            executorType.Value = "Krnl"
+        elseif executorInfo.IsElectron then
+            executorType.Value = "Electron"
+        elseif executorInfo.IsFluxus then
+            executorType.Value = "Fluxus"
+        elseif executorInfo.IsArceusX then
+            executorType.Value = "Arceus X"
+        elseif executorInfo.IsVegaX then
+            executorType.Value = "Vega X"
+        elseif executorInfo.IsHydrogen then
+            executorType.Value = "Hydrogen"
+        elseif executorInfo.IsCodex then
+            executorType.Value = "Codex"
+        elseif executorInfo.IsSirius then
+            executorType.Value = "Sirius"
+        elseif executorInfo.IsCalamari then
+            executorType.Value = "Calamari"
+        elseif executorInfo.IsOxygenU then
+            executorType.Value = "Oxygen U"
+        elseif executorInfo.IsXeno then
+            executorType.Value = "Xeno"
+        elseif executorInfo.IsZeno then
+            executorType.Value = "Zeno"
+        elseif executorInfo.IsCyan then
+            executorType.Value = "Cyan"
+        elseif executorInfo.IsSwift then
+            executorType.Value = "Swift"
+        elseif executorInfo.IsAWP then
+            executorType.Value = "AWP"
+        elseif executorInfo.IsElysian then
+            executorType.Value = "Elysian"
+        elseif executorInfo.IsValyse then
+            executorType.Value = "Valyse"
+        else
+            executorType.Value = "Unknown/Free"
+        end
+        executorType.Parent = agnxFolder
+        
+        -- Store timestamp
+        local timestamp = Instance.new("StringValue")
+        timestamp.Name = "LoadTime"
+        timestamp.Value = os.date("%Y-%m-%d %H:%M:%S")
+        timestamp.Parent = agnxFolder
+        
+        print("✅ Created AgnX folder in workspace!")
+        print("📁 Path: workspace.AgnX")
+        print("📌 Executor: " .. executorInfo.Name)
+        
+        return agnxFolder
+    end)
+end
+
+-- Create the folder immediately
+createAgnXFolder()
+
 local Window = Library:CreateWindow({
 	Title = "AgnX v4.o (Paid)",
 	Footer = "Version: 4.0 | Paid | discord.gg/2K9YuG9HYb",
@@ -1228,19 +1516,19 @@ function RunVoidOrbit()
 end
 
 -- ============================================================
--- NOCLIP
+-- NOCLIP (STANDALONE SYSTEM WITH TOGGLE)
 -- ============================================================
 
-local noclipActive = false
-local noclipConnections = {}
-local noclipCharacter = nil
-local noclipHumanoid = nil
+local noclipStandaloneRunning = false
+local noclipStandaloneEnabled = false
+local noclipStandaloneGUI = nil
+local noclipStandaloneConnections = {}
 
 function LoadNoClipUI()
-	local NoClipGroup = Tabs.NoClip:AddLeftGroupbox("NoClip", "noclip")
+	local NoClipGroup = Tabs.NoClip:AddLeftGroupbox("Standalone NoClip System", "noclip")
 	
 	NoClipGroup:AddLabel({
-		Text = "Toggle the switch below to enable/disable NoClip:",
+		Text = "Toggle the switch below to enable/disable the NoClip system:",
 		DoesWrap = true,
 		Size = 16,
 	})
@@ -1252,68 +1540,110 @@ function LoadNoClipUI()
 	})
 	
 	local function updateStatus()
-		if noclipActive then
-			statusLabel:SetText("Status: ✅ Active - NoClip enabled!")
+		if noclipStandaloneRunning and noclipStandaloneEnabled then
+			statusLabel:SetText("Status: ✅ Active - Press N to toggle")
+		elseif noclipStandaloneRunning and not noclipStandaloneEnabled then
+			statusLabel:SetText("Status: ⏸️ Paused - Press N to enable")
 		else
 			statusLabel:SetText("Status: ❌ Disabled")
 		end
 	end
 	
 	NoClipGroup:AddToggle("NoClipToggle", {
-		Text = "Enable NoClip",
-		Tooltip = "Toggle NoClip on/off",
+		Text = "Enable NoClip System",
+		Tooltip = "Toggle Standalone NoClip on/off",
 		Default = false,
 		Callback = function(Value)
 			if Value then
-				print("Enabling NoClip...")
+				print("Enabling Standalone NoClip...")
 				Library:Notify({
-					Title = "NoClip Enabled",
-					Description = "NoClip is now active! You can walk through walls.",
-					Time = 2,
+					Title = "NoClip System Enabled",
+					Description = "Press N to toggle noclip on/off!",
+					Time = 3,
 				})
 				
-				if not noclipActive then
+				if not noclipStandaloneRunning then
 					task.spawn(function()
-						StartNoClip()
+						RunStandaloneNoClip()
 					end)
 				end
 				updateStatus()
 			else
-				print("Disabling NoClip...")
+				print("Disabling Standalone NoClip...")
 				Library:Notify({
-					Title = "NoClip Disabled",
-					Description = "NoClip has been disabled.",
+					Title = "NoClip System Disabled",
+					Description = "Standalone NoClip has been disabled.",
 					Time = 2,
 				})
 				
-				if noclipActive then
-					StopNoClip()
+				if noclipStandaloneRunning then
+					StopStandaloneNoClip()
 				end
 				updateStatus()
 			end
 		end,
 	})
 	
+	NoClipGroup:AddLabel({
+		Text = "Controls:",
+		DoesWrap = true,
+		Size = 14,
+	})
+	
+	NoClipGroup:AddLabel({
+		Text = "🟢 N Key - Toggle noclip on/off",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	NoClipGroup:AddLabel({
+		Text = "🟢 Right Alt - Show/Hide GUI",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	NoClipGroup:AddLabel({
+		Text = "🟢 Click GUI button - Toggle noclip",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
+	NoClipGroup:AddLabel({
+		Text = "🟢 Drag window - Move anywhere",
+		DoesWrap = true,
+		Size = 13,
+	})
+	
 	NoClipGroup._statusLabel = statusLabel
 	NoClipGroup._updateStatus = updateStatus
 end
 
-function StopNoClip()
-	noclipActive = false
+function StopStandaloneNoClip()
+	noclipStandaloneRunning = false
+	noclipStandaloneEnabled = false
 	
-	for _, conn in ipairs(noclipConnections) do
+	for _, conn in ipairs(noclipStandaloneConnections) do
 		conn:Disconnect()
 	end
-	noclipConnections = {}
+	noclipStandaloneConnections = {}
 	
-	if noclipCharacter then
-		for _, part in ipairs(noclipCharacter:GetDescendants()) do
+	if noclipStandaloneGUI then
+		noclipStandaloneGUI:Destroy()
+		noclipStandaloneGUI = nil
+	end
+	
+	-- Reset character collision
+	local char = game.Players.LocalPlayer.Character
+	if char then
+		for _, part in pairs(char:GetDescendants()) do
 			if part:IsA("BasePart") then
 				part.CanCollide = true
 			end
 		end
-		if noclipHumanoid then
-			noclipHumanoid:SetStateEnabled(Enum.HumanoidStateType.Physics, true)
+		local hum = char:FindFirstChildOfClass("Humanoid")
+		if hum then
+			hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true)
+			hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, true)
 		end
 	end
 	
@@ -1321,90 +1651,284 @@ function StopNoClip()
 		_G.NoClip.Off()
 	end
 	
-	print("NoClip stopped!")
+	print("Standalone NoClip stopped!")
 end
 
-function StartNoClip()
-	if noclipActive then return end
+function RunStandaloneNoClip()
+	if noclipStandaloneRunning then return end
 	
-	print("Starting NoClip...")
-	
-	local player = game.Players.LocalPlayer
-	noclipCharacter = player.Character or player.CharacterAdded:Wait()
-	noclipHumanoid = noclipCharacter:WaitForChild("Humanoid")
-	
-	local function updateNoclip(state)
-		if not noclipCharacter then return end
-		for _, part in ipairs(noclipCharacter:GetDescendants()) do
-			if part:IsA("BasePart") then
-				part.CanCollide = not state
-			end
-		end
-		if noclipHumanoid then
-			if state then
-				noclipHumanoid:SetStateEnabled(Enum.HumanoidStateType.Physics, false)
-			else
-				noclipHumanoid:SetStateEnabled(Enum.HumanoidStateType.Physics, true)
-			end
-		end
+	if Tabs.NoClip and Tabs.NoClip._updateStatus then
+		Tabs.NoClip._updateStatus()
 	end
 	
-	local respawnConnection = player.CharacterAdded:Connect(function(newChar)
-		noclipCharacter = newChar
-		noclipHumanoid = noclipCharacter:WaitForChild("Humanoid")
-		if noclipActive then
-			task.wait(0.5)
-			updateNoclip(true)
-			print("🔓 NoClip re-applied on respawn")
-		end
-	end)
-	table.insert(noclipConnections, respawnConnection)
+	print("Running Standalone NoClip...")
 	
-	local enforceConnection = game:GetService("RunService").Heartbeat:Connect(function()
-		if noclipActive and noclipCharacter and noclipCharacter.Parent then
-			for _, part in ipairs(noclipCharacter:GetDescendants()) do
+	-- ===== STANDALONE NOCLIP SYSTEM =====
+	
+	local g = game
+	local plrs = g:GetService("Players")
+	local rs = g:GetService("RunService")
+	local lp = plrs.LocalPlayer
+	local uis = g:GetService("UserInputService")
+	
+	-- ===== NOCLIP FUNCTIONS =====
+	local function toggleNoclip()
+		noclipStandaloneEnabled = not noclipStandaloneEnabled
+		local char = lp.Character
+		if char then
+			for _, part in pairs(char:GetDescendants()) do
 				if part:IsA("BasePart") then
-					part.CanCollide = false
+					part.CanCollide = not noclipStandaloneEnabled
+				end
+			end
+			local hum = char:FindFirstChildOfClass("Humanoid")
+			if hum then
+				if noclipStandaloneEnabled then
+					hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+					hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+				else
+					hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, true)
+					hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, true)
+				end
+			end
+		end
+		return noclipStandaloneEnabled
+	end
+	
+	-- ===== NOCLIP FORCE LOOP =====
+	local renderConnection = rs.RenderStepped:Connect(function()
+		if noclipStandaloneEnabled then
+			local char = lp.Character
+			if char then
+				for _, part in pairs(char:GetDescendants()) do
+					if part:IsA("BasePart") then
+						part.CanCollide = false
+					end
+				end
+				local hum = char:FindFirstChildOfClass("Humanoid")
+				if hum then
+					hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+					hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 				end
 			end
 		end
 	end)
-	table.insert(noclipConnections, enforceConnection)
+	table.insert(noclipStandaloneConnections, renderConnection)
 	
-	_G.NoClip = {
-		Toggle = function()
-			if noclipActive then
-				StopNoClip()
-			else
-				StartNoClip()
-			end
+	-- ===== CREATE NOCLIP GUI =====
+	local function createNoclipGUI()
+		local screenGui = Instance.new("ScreenGui")
+		screenGui.Name = "NoclipGUI"
+		screenGui.Parent = g:GetService("CoreGui")
+		screenGui.Enabled = true
+		noclipStandaloneGUI = screenGui
+		
+		local mainFrame = Instance.new("Frame")
+		mainFrame.Name = "MainFrame"
+		mainFrame.Size = UDim2.new(0, 220, 0, 140)
+		mainFrame.Position = UDim2.new(0.5, -110, 0.5, -70)
+		mainFrame.BackgroundColor3 = Color3.new(0.08, 0.08, 0.12)
+		mainFrame.BackgroundTransparency = 0.1
+		mainFrame.BorderSizePixel = 0
+		mainFrame.Parent = screenGui
+		
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0, 12)
+		corner.Parent = mainFrame
+		
+		local title = Instance.new("TextLabel")
+		title.Name = "Title"
+		title.Size = UDim2.new(1, 0, 0, 35)
+		title.Position = UDim2.new(0, 0, 0, 0)
+		title.BackgroundColor3 = Color3.new(0.2, 0.4, 0.8)
+		title.BackgroundTransparency = 0.2
+		title.Text = "🚪 NOCLIP SYSTEM"
+		title.TextColor3 = Color3.new(1, 1, 1)
+		title.TextScaled = true
+		title.Font = Enum.Font.GothamBold
+		title.Parent = mainFrame
+		
+		local titleCorner = Instance.new("UICorner")
+		titleCorner.CornerRadius = UDim.new(0, 12)
+		titleCorner.Parent = title
+		
+		local statusLabel = Instance.new("TextLabel")
+		statusLabel.Name = "StatusLabel"
+		statusLabel.Size = UDim2.new(0.8, 0, 0, 25)
+		statusLabel.Position = UDim2.new(0.1, 0, 0, 40)
+		statusLabel.BackgroundTransparency = 1
+		statusLabel.Text = "Status: ❌ Off"
+		statusLabel.TextColor3 = Color3.new(1, 0.3, 0.3)
+		statusLabel.TextScaled = true
+		statusLabel.Font = Enum.Font.GothamBold
+		statusLabel.Parent = mainFrame
+		
+		local toggleButton = Instance.new("TextButton")
+		toggleButton.Name = "ToggleButton"
+		toggleButton.Size = UDim2.new(0.8, 0, 0, 45)
+		toggleButton.Position = UDim2.new(0.1, 0, 0, 70)
+		toggleButton.BackgroundColor3 = Color3.new(0.3, 0.3, 0.3)
+		toggleButton.Text = "🔴 NOCLIP: OFF"
+		toggleButton.TextColor3 = Color3.new(1, 1, 1)
+		toggleButton.TextScaled = true
+		toggleButton.Font = Enum.Font.GothamBold
+		toggleButton.Parent = mainFrame
+		
+		local toggleCorner = Instance.new("UICorner")
+		toggleCorner.CornerRadius = UDim.new(0, 8)
+		toggleCorner.Parent = toggleButton
+		
+		local closeButton = Instance.new("TextButton")
+		closeButton.Name = "CloseButton"
+		closeButton.Size = UDim2.new(0, 30, 0, 30)
+		closeButton.Position = UDim2.new(1, -40, 0, 3)
+		closeButton.BackgroundColor3 = Color3.new(0.8, 0.2, 0.2)
+		closeButton.Text = "✕"
+		closeButton.TextColor3 = Color3.new(1, 1, 1)
+		closeButton.TextScaled = true
+		closeButton.Font = Enum.Font.GothamBold
+		closeButton.Parent = mainFrame
+		
+		local closeCorner = Instance.new("UICorner")
+		closeCorner.CornerRadius = UDim.new(0, 8)
+		closeCorner.Parent = closeButton
+		
+		toggleButton.MouseButton1Click:Connect(function()
+			local state = toggleNoclip()
+			toggleButton.BackgroundColor3 = state and Color3.new(0, 1, 0) or Color3.new(0.3, 0.3, 0.3)
+			toggleButton.Text = state and "✅ NOCLIP: ON" or "🔴 NOCLIP: OFF"
+			statusLabel.Text = state and "Status: ✅ Active" or "Status: ❌ Off"
+			statusLabel.TextColor3 = state and Color3.new(0, 1, 0) or Color3.new(1, 0.3, 0.3)
+			print(state and "🟢 Noclip ENABLED" or "🔴 Noclip DISABLED")
+			
 			if Tabs.NoClip and Tabs.NoClip._updateStatus then
 				Tabs.NoClip._updateStatus()
 			end
+		end)
+		
+		closeButton.MouseButton1Click:Connect(function()
+			screenGui.Enabled = false
+		end)
+		
+		-- Make GUI draggable
+		local dragToggle = false
+		local dragInput = nil
+		local dragStart = nil
+		local startPos = nil
+		
+		mainFrame.InputBegan:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+				dragToggle = true
+				dragStart = input.Position
+				startPos = mainFrame.Position
+				input.Changed:Connect(function()
+					if input.UserInputState == Enum.UserInputState.End then
+						dragToggle = false
+					end
+				end)
+			end
+		end)
+		
+		mainFrame.InputChanged:Connect(function(input)
+			if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+				dragInput = input
+			end
+		end)
+		
+		g:GetService("RunService").Heartbeat:Connect(function()
+			if dragToggle and dragInput then
+				local delta = dragInput.Position - dragStart
+				mainFrame.Position = UDim2.new(
+					startPos.X.Scale,
+					startPos.X.Offset + delta.X,
+					startPos.Y.Scale,
+					startPos.Y.Offset + delta.Y
+				)
+			end
+		end)
+		
+		return screenGui
+	end
+	
+	createNoclipGUI()
+	
+	-- ===== KEYBIND TO TOGGLE NOCLIP =====
+	local keybindConnection = uis.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed then return end
+		if input.KeyCode == Enum.KeyCode.N then
+			local state = toggleNoclip()
+			if noclipStandaloneGUI then
+				local mainFrame = noclipStandaloneGUI:FindFirstChild("MainFrame")
+				if mainFrame then
+					local toggleButton = mainFrame:FindFirstChild("ToggleButton")
+					local statusLabel = mainFrame:FindFirstChild("StatusLabel")
+					if toggleButton then
+						toggleButton.BackgroundColor3 = state and Color3.new(0, 1, 0) or Color3.new(0.3, 0.3, 0.3)
+						toggleButton.Text = state and "✅ NOCLIP: ON" or "🔴 NOCLIP: OFF"
+					end
+					if statusLabel then
+						statusLabel.Text = state and "Status: ✅ Active" or "Status: ❌ Off"
+						statusLabel.TextColor3 = state and Color3.new(0, 1, 0) or Color3.new(1, 0.3, 0.3)
+					end
+				end
+			end
+			print(state and "🟢 Noclip ENABLED (N key)" or "🔴 Noclip DISABLED (N key)")
+			if Tabs.NoClip and Tabs.NoClip._updateStatus then
+				Tabs.NoClip._updateStatus()
+			end
+		end
+	end)
+	table.insert(noclipStandaloneConnections, keybindConnection)
+	
+	-- ===== KEYBIND TO TOGGLE GUI =====
+	local guiKeybindConnection = uis.InputBegan:Connect(function(input, gameProcessed)
+		if gameProcessed then return end
+		if input.KeyCode == Enum.KeyCode.RightAlt then
+			if noclipStandaloneGUI then
+				noclipStandaloneGUI.Enabled = not noclipStandaloneGUI.Enabled
+				print(noclipStandaloneGUI.Enabled and "🟢 Noclip GUI Visible" or "🔴 Noclip GUI Hidden")
+			end
+		end
+	end)
+	table.insert(noclipStandaloneConnections, guiKeybindConnection)
+	
+	-- ===== CONSOLE COMMANDS =====
+	_G.NoClip = {
+		Toggle = function()
+			local state = toggleNoclip()
+			print(state and "🟢 Noclip ENABLED" or "🔴 Noclip DISABLED")
+			if Tabs.NoClip and Tabs.NoClip._updateStatus then
+				Tabs.NoClip._updateStatus()
+			end
+			return state
 		end,
 		On = function()
-			if not noclipActive then StartNoClip() end
+			if not noclipStandaloneEnabled then
+				toggleNoclip()
+			end
 			if Tabs.NoClip and Tabs.NoClip._updateStatus then
 				Tabs.NoClip._updateStatus()
 			end
 		end,
 		Off = function()
-			if noclipActive then StopNoClip() end
+			if noclipStandaloneEnabled then
+				toggleNoclip()
+			end
 			if Tabs.NoClip and Tabs.NoClip._updateStatus then
 				Tabs.NoClip._updateStatus()
 			end
 		end,
 		Status = function()
 			print("═══════════════════════════════════════════")
-			print("🔓 NOCLIP STATUS:")
-			print("  Active: " .. tostring(noclipActive))
-			print("  Keybind: None (console only)")
+			print("🚪 NOCLIP STATUS:")
+			print("  Active: " .. tostring(noclipStandaloneEnabled))
+			print("  System Running: " .. tostring(noclipStandaloneRunning))
+			print("  Controls: N key to toggle, Right Alt for GUI")
 			print("═══════════════════════════════════════════")
 		end
 	}
 	
-	noclipActive = true
-	updateNoclip(true)
+	noclipStandaloneRunning = true
 	
 	if Tabs.NoClip and Tabs.NoClip._updateStatus then
 		Tabs.NoClip._updateStatus()
@@ -1412,11 +1936,21 @@ function StartNoClip()
 	
 	Library:Notify({
 		Title = "Success!",
-		Description = "NoClip activated! You can walk through walls.",
+		Description = "Standalone NoClip activated! Press N to toggle.",
 		Time = 3,
 	})
 	
-	print("✅ NOCLIP LOADED!")
+	print("=== NOCLIP SYSTEM LOADED ===")
+	print("Commands:")
+	print("  _G.NoClip.Toggle() - Toggle noclip")
+	print("  _G.NoClip.On() - Turn on")
+	print("  _G.NoClip.Off() - Turn off")
+	print("  _G.NoClip.Status() - Check status")
+	print("Controls:")
+	print("  N key - Toggle noclip")
+	print("  Right Alt - Toggle GUI visibility")
+	print("  Click GUI button - Toggle noclip")
+	print("=============================")
 end
 
 -- ============================================================
@@ -1700,24 +2234,25 @@ function RunSilentAim()
 end
 
 -- ============================================================
--- AIMBOT (UNIVERSAL AIMBOT)
+-- AIMBOT (COMBINED SYSTEM)
 -- ============================================================
 
-local universalAimbotRunning = false
-local universalAimbotConfig = {
+local combinedAimbotRunning = false
+local combinedAimbotConnections = {}
+local combinedAimbotFOVCircle = nil
+local combinedAimbotOldRaycast = nil
+local combinedAimbotConfig = {
 	Enabled = false,
-	HitPart = "Head",
-	Smoothness = 0.3,
-	TeamCheck = true,
-	VisibleCheck = false,
-	FOVRadius = 360,
-	Keybind = Enum.KeyCode.L
+	SilentAimEnabled = false,
+	VisualAimEnabled = false,
+	Smoothing = 0.3,
+	FOVRadius = 200,
+	AimPart = "Head",
+	ShowFOV = false,
 }
-local universalAimbotFOVCircle = nil
-local universalAimbotConnections = {}
 
 function LoadAimBotUI()
-	local AimBotGroup = Tabs.AimBot:AddLeftGroupbox("Universal Aimbot", "crosshair")
+	local AimBotGroup = Tabs.AimBot:AddLeftGroupbox("Combined Aimbot System", "crosshair")
 	
 	AimBotGroup:AddLabel({
 		Text = "⚠️ WARNING: This feature may result in a ban!",
@@ -1727,7 +2262,7 @@ function LoadAimBotUI()
 	})
 	
 	AimBotGroup:AddLabel({
-		Text = "Toggle the switch below to enable/disable the universal aimbot:",
+		Text = "Toggle the switch below to enable/disable the combined aimbot:",
 		DoesWrap = true,
 		Size = 16,
 	})
@@ -1739,358 +2274,323 @@ function LoadAimBotUI()
 	})
 	
 	local function updateStatus()
-		if universalAimbotRunning and universalAimbotConfig.Enabled then
+		if combinedAimbotRunning and combinedAimbotConfig.Enabled then
 			statusLabel:SetText("Status: ✅ Active - Press L to toggle")
-		elseif universalAimbotRunning and not universalAimbotConfig.Enabled then
+		elseif combinedAimbotRunning and not combinedAimbotConfig.Enabled then
 			statusLabel:SetText("Status: ⏸️ Paused - Press L to enable")
 		else
 			statusLabel:SetText("Status: ❌ Disabled")
 		end
 	end
 	
-	AimBotGroup:AddToggle("UniversalAimbotToggle", {
-		Text = "Enable Universal Aimbot",
-		Tooltip = "Toggle Universal Aimbot on/off",
+	AimBotGroup:AddToggle("CombinedAimbotToggle", {
+		Text = "Enable Combined Aimbot",
+		Tooltip = "Toggle Combined Aimbot on/off",
 		Default = false,
 		Callback = function(Value)
 			if Value then
-				print("Enabling Universal Aimbot...")
+				print("Enabling Combined Aimbot...")
 				Library:Notify({
-					Title = "Universal Aimbot Enabled",
-					Description = "Press L to toggle aimbot on/off! Works in ANY game!",
+					Title = "Combined Aimbot Enabled",
+					Description = "Press L to toggle aimbot on/off!",
 					Time = 3,
 				})
 				
-				if not universalAimbotRunning then
+				if not combinedAimbotRunning then
 					task.spawn(function()
-						RunUniversalAimbot()
+						RunCombinedAimbot()
 					end)
 				end
 				updateStatus()
 			else
-				print("Disabling Universal Aimbot...")
+				print("Disabling Combined Aimbot...")
 				Library:Notify({
-					Title = "Universal Aimbot Disabled",
-					Description = "Universal Aimbot has been disabled.",
+					Title = "Combined Aimbot Disabled",
+					Description = "Combined Aimbot has been disabled.",
 					Time = 2,
 				})
 				
-				if universalAimbotRunning then
-					StopUniversalAimbot()
+				if combinedAimbotRunning then
+					StopCombinedAimbot()
 				end
 				updateStatus()
 			end
 		end,
 	})
 	
-	AimBotGroup:AddDropdown("UniversalAimbotHitPart", {
-		Values = { "Head", "UpperTorso", "Torso", "HumanoidRootPart" },
-		Default = "Head",
-		Text = "Target Part",
+	AimBotGroup:AddDivider()
+	
+	AimBotGroup:AddLabel({
+		Text = "Aimbot Modes:",
+		DoesWrap = true,
+		Size = 14,
+	})
+	
+	AimBotGroup:AddToggle("SilentAimMode", {
+		Text = "Silent Aim (Bullet Redirect)",
+		Tooltip = "Redirects bullets to target",
+		Default = false,
 		Callback = function(Value)
-			universalAimbotConfig.HitPart = Value
-			print("🎯 Hit Part set to: " .. Value)
+			combinedAimbotConfig.SilentAimEnabled = Value
+			print("🔇 Silent Aim: " .. (Value and "ON" or "OFF"))
 		end,
 	})
 	
-	AimBotGroup:AddSlider("UniversalAimbotSmoothness", {
-		Text = "Smoothness",
-		Default = 0.3,
-		Min = 0.1,
-		Max = 1.0,
-		Rounding = 1,
-		Callback = function(value)
-			universalAimbotConfig.Smoothness = value
-			print("🎯 Smoothness set to: " .. value)
-		end
+	AimBotGroup:AddToggle("VisualAimMode", {
+		Text = "Visual Aim (Camera Lock)",
+		Tooltip = "Locks camera to target",
+		Default = false,
+		Callback = function(Value)
+			combinedAimbotConfig.VisualAimEnabled = Value
+			print("👁️ Visual Aim: " .. (Value and "ON" or "OFF"))
+		end,
 	})
 	
-	AimBotGroup:AddSlider("UniversalAimbotFOV", {
+	AimBotGroup:AddDivider()
+	
+	AimBotGroup:AddLabel({
+		Text = "Settings:",
+		DoesWrap = true,
+		Size = 14,
+	})
+	
+	AimBotGroup:AddSlider("CombinedAimbotFOV", {
 		Text = "FOV Radius",
-		Default = 360,
+		Default = 200,
 		Min = 50,
-		Max = 500,
+		Max = 800,
 		Rounding = 0,
 		Callback = function(value)
-			universalAimbotConfig.FOVRadius = value
-			if universalAimbotFOVCircle then
-				universalAimbotFOVCircle.Radius = value
+			combinedAimbotConfig.FOVRadius = value
+			if combinedAimbotFOVCircle then
+				combinedAimbotFOVCircle.Radius = value
 			end
 			print("🎯 FOV Radius set to: " .. value)
 		end
 	})
 	
-	AimBotGroup:AddToggle("UniversalAimbotTeamCheck", {
-		Text = "Team Check",
-		Tooltip = "Don't target teammates",
-		Default = true,
+	AimBotGroup:AddSlider("CombinedAimbotSmoothing", {
+		Text = "Aim Smoothing",
+		Default = 3,
+		Min = 1,
+		Max = 10,
+		Rounding = 0,
+		Callback = function(value)
+			combinedAimbotConfig.Smoothing = value / 10
+			print("🎯 Smoothing set to: " .. combinedAimbotConfig.Smoothing)
+		end
+	})
+	
+	AimBotGroup:AddDropdown("CombinedAimbotPart", {
+		Values = { "Head", "HumanoidRootPart" },
+		Default = "Head",
+		Text = "Target Body Part",
 		Callback = function(Value)
-			universalAimbotConfig.TeamCheck = Value
-			print("👥 Team Check: " .. (Value and "ON" or "OFF"))
+			combinedAimbotConfig.AimPart = Value
+			print("🎯 Target Part set to: " .. Value)
 		end,
 	})
 	
-	AimBotGroup:AddToggle("UniversalAimbotVisibleCheck", {
-		Text = "Visible Check",
-		Tooltip = "Only target visible players",
+	AimBotGroup:AddToggle("CombinedAimbotShowFOV", {
+		Text = "Show FOV Circle",
+		Tooltip = "Display FOV circle on screen",
 		Default = false,
 		Callback = function(Value)
-			universalAimbotConfig.VisibleCheck = Value
-			print("👁️ Visible Check: " .. (Value and "ON" or "OFF"))
+			combinedAimbotConfig.ShowFOV = Value
+			if combinedAimbotFOVCircle then
+				combinedAimbotFOVCircle.Visible = Value and combinedAimbotConfig.Enabled
+			end
+			print("🔄 FOV Circle: " .. (Value and "Visible" or "Hidden"))
 		end,
-	})
-	
-	AimBotGroup:AddLabel({
-		Text = "Works in ANY Roblox game!",
-		DoesWrap = true,
-		Size = 14,
 	})
 	
 	AimBotGroup._statusLabel = statusLabel
 	AimBotGroup._updateStatus = updateStatus
 end
 
-function StopUniversalAimbot()
-	universalAimbotRunning = false
-	universalAimbotConfig.Enabled = false
+function StopCombinedAimbot()
+	combinedAimbotRunning = false
+	combinedAimbotConfig.Enabled = false
 	
-	for _, conn in ipairs(universalAimbotConnections) do
+	for _, conn in ipairs(combinedAimbotConnections) do
 		conn:Disconnect()
 	end
-	universalAimbotConnections = {}
+	combinedAimbotConnections = {}
 	
-	if universalAimbotFOVCircle then
-		universalAimbotFOVCircle:Remove()
-		universalAimbotFOVCircle = nil
+	if combinedAimbotFOVCircle then
+		combinedAimbotFOVCircle:Remove()
+		combinedAimbotFOVCircle = nil
+	end
+	
+	if combinedAimbotOldRaycast then
+		local util = require(game:GetService("ReplicatedStorage").Modules.Utility)
+		util.Raycast = combinedAimbotOldRaycast
+		combinedAimbotOldRaycast = nil
 	end
 	
 	if _G.Aimbot then
 		_G.Aimbot.Off()
 	end
 	
-	print("Universal Aimbot stopped!")
+	print("Combined Aimbot stopped!")
 end
 
-function RunUniversalAimbot()
-	if universalAimbotRunning then return end
+function RunCombinedAimbot()
+	if combinedAimbotRunning then return end
 	
 	if Tabs.AimBot and Tabs.AimBot._updateStatus then
 		Tabs.AimBot._updateStatus()
 	end
 	
-	print("Running Universal Aimbot...")
+	print("Running Combined Aimbot...")
 	
-	-- ===== ANTI-CHEAT BYPASS =====
+	-- ===== COMBINED AIMBOT SYSTEM =====
 	
-	local _stbl
-	_stbl = hookfunction(getrenv().setmetatable, newcclosure(function(tbl, mt)
-		if mt and typeof(mt) == "table" and rawget(mt, "__mode") == "kv" then
-			local tr = debug.traceback()
-			if tr:find("MiscellaneousController") then
-				return _stbl({1,2,3}, {})
+	local g = game
+	local plrs = g:GetService("Players")
+	local rs = g:GetService("RunService")
+	local lp = plrs.LocalPlayer
+	local uis = g:GetService("UserInputService")
+	local mouse = lp:GetMouse()
+	local rep = g:GetService("ReplicatedStorage")
+	local cam = workspace.CurrentCamera
+	
+	local util = require(rep.Modules.Utility)
+	
+	combinedAimbotOldRaycast = util.Raycast
+	
+	local function getTargets()
+		local targets = {}
+		local char = lp.Character
+		if not char then return targets end
+		
+		for _, v in pairs(plrs:GetPlayers()) do
+			if v ~= lp and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+				local hrp = v.Character.HumanoidRootPart
+				local hum = v.Character:FindFirstChildOfClass("Humanoid")
+				if hum and hum.Health > 0 then
+					table.insert(targets, {
+						Player = v,
+						Character = v.Character,
+						RootPart = hrp,
+						Humanoid = hum,
+						Head = v.Character:FindFirstChild("Head")
+					})
+				end
 			end
 		end
-		return _stbl(tbl, mt)
-	end))
-
-	coroutine.wrap(function()
-		pcall(function()
-			local function disableScripts(obj)
-				pcall(function()
-					if obj:IsA("LocalScript") or obj:IsA("ModuleScript") then
-						local success, name = pcall(function() return obj.Name:lower() end)
-						if not success or not name then return end
-						local keywords = {"anticheat","ac","detection","ban","kick","security","moderation","anti","cheat","exploit","inject","protect"}
-						for i = 1, #keywords do
-							if name:find(keywords[i]) then
-								pcall(function() obj.Disabled = true end)
-								break
-							end
-						end
-					end
-				end)
-			end
-			
-			pcall(function()
-				local descendants = game:GetDescendants()
-				for i = 1, #descendants do disableScripts(descendants[i]) end
-			end)
-			pcall(function() game.DescendantAdded:Connect(disableScripts) end)
-		end)
+		return targets
+	end
+	
+	local function getClosestToCenter()
+		local char = lp.Character
+		if not char then return end
 		
-		pcall(function()
-			local network = game:GetService("NetworkClient")
-			if not network then return end
-			network.ChildAdded:Connect(function(child)
-				pcall(function()
-					local success, name = pcall(function() return child.Name:lower() end)
-					if success and name then
-						if name:find("anticheat") or name:find("detection") or name:find("anti") or name:find("cheat") then
-							pcall(function() child:Destroy() end)
-						end
-					end
-				end)
-			end)
-		end)
-	end)()
-
-	pcall(function()
-		local fakeEvent = Instance.new("RemoteEvent")
-		fakeEvent.Name = "ClientAlert"
-		fakeEvent.Parent = game.Players.LocalPlayer
-	end)
-
-	pcall(function()
-		local replicatedFirst = game:GetService("ReplicatedFirst")
-		local targetScript = replicatedFirst:WaitForChild("LocalScript3", 10)
-		local gc = getgc(false)
+		local targets = getTargets()
+		if #targets == 0 then return end
 		
-		for i = 1, #gc do
-			local func = gc[i]
-			if type(func) ~= "function" then continue end
-			
-			local success, env = pcall(getfenv, func)
-			if not success or type(env) ~= "table" then continue end
-			
-			local success2, scriptObj = pcall(function() return rawget(env, "script") end)
-			if not success2 or not scriptObj or typeof(scriptObj) ~= "Instance" then continue end
-			
-			if scriptObj == targetScript then
-				local success3, constants = pcall(debug.getconstants, func)
-				if not success3 or type(constants) ~= "table" then continue end
-				
-				for j = 1, #constants do
-					local const = constants[j]
-					if type(const) == "string" and (const:find("TakeTheL") or const:find("ban") or const:find("kick") or const:find("detect")) then
-						pcall(function() hookfunction(func, function() end) end)
-						break
+		local best, bestDist = nil, combinedAimbotConfig.FOVRadius
+		local viewportSize = cam.ViewportSize / 2
+		
+		for _, target in pairs(targets) do
+			local rootPart = target.RootPart
+			if rootPart then
+				local pos, onScreen = cam:WorldToViewportPoint(rootPart.Position)
+				if onScreen then
+					local dist = (Vector2.new(pos.X, pos.Y) - viewportSize).Magnitude
+					if dist < bestDist then
+						best = target
+						bestDist = dist
 					end
 				end
 			end
 		end
-	end)
-
-	task.wait(4)
-
-	-- ===== UNIVERSAL AIMBOT =====
-	
-	local Players = game:GetService("Players")
-	local RunService = game:GetService("RunService")
-	local UserInputService = game:GetService("UserInputService")
-	local Camera = workspace.CurrentCamera
-	local LocalPlayer = Players.LocalPlayer
-	
-	-- Create FOV Circle
-	universalAimbotFOVCircle = Drawing.new("Circle")
-	universalAimbotFOVCircle.Visible = false
-	universalAimbotFOVCircle.Radius = universalAimbotConfig.FOVRadius
-	universalAimbotFOVCircle.Color = Color3.fromRGB(255, 0, 255)
-	universalAimbotFOVCircle.Thickness = 2
-	universalAimbotFOVCircle.Filled = false
-	universalAimbotFOVCircle.Transparency = 0.8
-	universalAimbotFOVCircle.Position = Camera.ViewportSize / 2
-	
-	-- ===== FIND CLOSEST PLAYER =====
-	local function getClosestPlayer()
-		local closest = nil
-		local closestDistance = math.huge
-		local center = Camera.ViewportSize / 2
-		local localTeam = LocalPlayer.Team
-		local character = LocalPlayer.Character
-		
-		if not character then return nil end
-		
-		for _, player in ipairs(Players:GetPlayers()) do
-			if player == LocalPlayer then continue end
-			if not player.Character then continue end
-			
-			if universalAimbotConfig.TeamCheck and player.Team and localTeam and player.Team == localTeam then
-				continue
-			end
-			
-			local hitPart = player.Character:FindFirstChild(universalAimbotConfig.HitPart)
-			if not hitPart then
-				hitPart = player.Character:FindFirstChild("Head") or 
-						  player.Character:FindFirstChild("UpperTorso") or 
-						  player.Character:FindFirstChild("Torso") or 
-						  player.Character:FindFirstChild("HumanoidRootPart")
-			end
-			if not hitPart or not hitPart:IsA("BasePart") then continue end
-			
-			if universalAimbotConfig.VisibleCheck then
-				local raycastParams = RaycastParams.new()
-				raycastParams.FilterType = Enum.RaycastFilterType.Blacklist
-				raycastParams.FilterDescendantsInstances = {character}
-				
-				local ray = workspace:Raycast(
-					Camera.CFrame.Position, 
-					(hitPart.Position - Camera.CFrame.Position).Unit * 1000, 
-					raycastParams
-				)
-				if ray and ray.Instance and ray.Instance ~= hitPart and 
-				   not ray.Instance:IsDescendantOf(player.Character) then
-					continue
-				end
-			end
-			
-			local screenPos, onScreen = Camera:WorldToViewportPoint(hitPart.Position)
-			
-			local distance
-			if onScreen then
-				distance = (Vector2.new(screenPos.X, screenPos.Y) - center).Magnitude
-			else
-				distance = (hitPart.Position - Camera.CFrame.Position).Magnitude
-			end
-			
-			if distance < universalAimbotConfig.FOVRadius and distance < closestDistance then
-				closestDistance = distance
-				closest = player
-			end
-		end
-		
-		return closest
+		return best
 	end
 	
-	-- ===== LOCK CAMERA ONTO TARGET =====
-	local function lockCamera()
-		if not universalAimbotConfig.Enabled then return end
-		
-		local target = getClosestPlayer()
-		if not target or not target.Character then return end
-		
-		local hitPart = target.Character:FindFirstChild(universalAimbotConfig.HitPart)
-		if not hitPart then
-			hitPart = target.Character:FindFirstChild("Head") or 
-					  target.Character:FindFirstChild("UpperTorso") or 
-					  target.Character:FindFirstChild("Torso") or 
-					  target.Character:FindFirstChild("HumanoidRootPart")
-		end
-		if not hitPart then return end
-		
-		local targetPos = hitPart.Position
-		
-		local lookDirection = (targetPos - Camera.CFrame.Position).Unit
-		
-		if universalAimbotConfig.Smoothness > 0 then
-			local currentLook = Camera.CFrame.LookVector
-			local smoothedDirection = currentLook:Lerp(lookDirection, 1 - universalAimbotConfig.Smoothness)
-			lookDirection = smoothedDirection.Unit
-		end
-		
-		Camera.CFrame = CFrame.new(Camera.CFrame.Position, Camera.CFrame.Position + lookDirection)
-	end
-	
-	-- ===== TOGGLE AIMBOT =====
-	local function toggleAimbot()
-		universalAimbotConfig.Enabled = not universalAimbotConfig.Enabled
-		
-		if universalAimbotConfig.Enabled then
-			print("🎯 Universal Aimbot: ON")
-			print("📌 Locking onto: " .. universalAimbotConfig.HitPart)
-			universalAimbotFOVCircle.Visible = true
+	local function getTargetPart(target)
+		if not target then return end
+		if combinedAimbotConfig.AimPart == "Head" and target.Head then
+			return target.Head
+		elseif combinedAimbotConfig.AimPart == "HumanoidRootPart" and target.RootPart then
+			return target.RootPart
 		else
-			print("🎯 Universal Aimbot: OFF")
-			universalAimbotFOVCircle.Visible = false
+			return target.Head or target.RootPart
+		end
+	end
+	
+	local old_ray = util.Raycast
+	util.Raycast = function(s, o, d, len, f, ft, viz)
+		if combinedAimbotConfig.SilentAimEnabled and combinedAimbotConfig.Enabled and len == 999 and len > 100 and f then
+			local target = getClosestToCenter()
+			local targetPart = getTargetPart(target)
+			if targetPart then
+				local hitpos = targetPart.Position
+				if not combinedAimbotConfig.VisualAimEnabled then
+					hitpos = hitpos + Vector3.new(
+						math.random(-100, 100) / 1000,
+						math.random(-100, 100) / 1000,
+						math.random(-100, 100) / 1000
+					)
+				end
+				return {
+					Position = hitpos,
+					Distance = (hitpos - o).Magnitude,
+					Instance = targetPart,
+					Material = targetPart.Material,
+					Normal = Vector3.yAxis
+				}
+			end
+		end
+		return old_ray(s, o, d, len, f, ft, viz)
+	end
+	
+	local function updateVisualAim()
+		if not combinedAimbotConfig.VisualAimEnabled or not combinedAimbotConfig.Enabled then return end
+		
+		local target = getClosestToCenter()
+		local targetPart = getTargetPart(target)
+		if not targetPart then return end
+		
+		local currentCF = cam.CFrame
+		local targetCF = CFrame.new(currentCF.Position, targetPart.Position)
+		cam.CFrame = currentCF:Lerp(targetCF, combinedAimbotConfig.Smoothing)
+	end
+	
+	local function createFOVCircle()
+		if combinedAimbotFOVCircle then
+			combinedAimbotFOVCircle.Visible = false
+			combinedAimbotFOVCircle = nil
+		end
+		
+		if not combinedAimbotConfig.ShowFOV or not combinedAimbotConfig.Enabled then return end
+		
+		combinedAimbotFOVCircle = Drawing.new("Circle")
+		combinedAimbotFOVCircle.Thickness = 1
+		combinedAimbotFOVCircle.NumSides = 64
+		combinedAimbotFOVCircle.Radius = combinedAimbotConfig.FOVRadius
+		combinedAimbotFOVCircle.Color = Color3.new(0, 1, 0)
+		combinedAimbotFOVCircle.Filled = false
+		combinedAimbotFOVCircle.Position = cam.ViewportSize / 2
+		combinedAimbotFOVCircle.Visible = true
+		combinedAimbotFOVCircle.Transparency = 0.5
+	end
+	
+	local function toggleAimbot()
+		combinedAimbotConfig.Enabled = not combinedAimbotConfig.Enabled
+		
+		if combinedAimbotConfig.Enabled then
+			print("🎯 Combined Aimbot: ON")
+			print("📌 Silent Aim: " .. (combinedAimbotConfig.SilentAimEnabled and "ON" or "OFF"))
+			print("📌 Visual Aim: " .. (combinedAimbotConfig.VisualAimEnabled and "ON" or "OFF"))
+			if combinedAimbotFOVCircle then
+				combinedAimbotFOVCircle.Visible = combinedAimbotConfig.ShowFOV
+			end
+		else
+			print("🎯 Combined Aimbot: OFF")
+			if combinedAimbotFOVCircle then
+				combinedAimbotFOVCircle.Visible = false
+			end
 		end
 		
 		if Tabs.AimBot and Tabs.AimBot._updateStatus then
@@ -2098,101 +2598,88 @@ function RunUniversalAimbot()
 		end
 	end
 	
-	-- ===== KEYBIND =====
-	local keybindConnection = UserInputService.InputBegan:Connect(function(input)
-		if input.KeyCode == universalAimbotConfig.Keybind then
+	local keybindConnection = uis.InputBegan:Connect(function(input)
+		if input.KeyCode == Enum.KeyCode.L then
 			toggleAimbot()
 		end
 	end)
-	table.insert(universalAimbotConnections, keybindConnection)
+	table.insert(combinedAimbotConnections, keybindConnection)
 	
-	-- ===== UPDATE FOV CIRCLE =====
-	local function updateFOV()
-		if universalAimbotFOVCircle then
-			universalAimbotFOVCircle.Position = Camera.ViewportSize / 2
-			universalAimbotFOVCircle.Radius = universalAimbotConfig.FOVRadius
-			universalAimbotFOVCircle.Visible = universalAimbotConfig.Enabled
+	local renderConnection = rs.RenderStepped:Connect(function()
+		if combinedAimbotFOVCircle and combinedAimbotFOVCircle.Visible then
+			combinedAimbotFOVCircle.Position = cam.ViewportSize / 2
+			combinedAimbotFOVCircle.Radius = combinedAimbotConfig.FOVRadius
 		end
-	end
-	
-	-- ===== MAIN LOOP =====
-	local renderConnection = RunService.RenderStepped:Connect(function()
-		updateFOV()
-		lockCamera()
-	end)
-	table.insert(universalAimbotConnections, renderConnection)
-	
-	-- ===== HANDLE RESPAWN =====
-	local respawnConnection = LocalPlayer.CharacterAdded:Connect(function()
-		task.wait(0.5)
-		Camera = workspace.CurrentCamera
-		if universalAimbotFOVCircle then
-			universalAimbotFOVCircle.Position = Camera.ViewportSize / 2
+		
+		updateVisualAim()
+		
+		if combinedAimbotConfig.ShowFOV and combinedAimbotConfig.Enabled and not combinedAimbotFOVCircle then
+			createFOVCircle()
 		end
 	end)
-	table.insert(universalAimbotConnections, respawnConnection)
+	table.insert(combinedAimbotConnections, renderConnection)
 	
-	-- ===== CONSOLE COMMANDS =====
 	_G.Aimbot = {
 		Toggle = toggleAimbot,
 		On = function()
-			universalAimbotConfig.Enabled = true
-			if universalAimbotFOVCircle then
-				universalAimbotFOVCircle.Visible = true
+			combinedAimbotConfig.Enabled = true
+			if combinedAimbotFOVCircle then
+				combinedAimbotFOVCircle.Visible = combinedAimbotConfig.ShowFOV
 			end
-			print("🎯 Universal Aimbot: ON")
+			print("🎯 Combined Aimbot: ON")
 			if Tabs.AimBot and Tabs.AimBot._updateStatus then
 				Tabs.AimBot._updateStatus()
 			end
 		end,
 		Off = function()
-			universalAimbotConfig.Enabled = false
-			if universalAimbotFOVCircle then
-				universalAimbotFOVCircle.Visible = false
+			combinedAimbotConfig.Enabled = false
+			if combinedAimbotFOVCircle then
+				combinedAimbotFOVCircle.Visible = false
 			end
-			print("🎯 Universal Aimbot: OFF")
+			print("🎯 Combined Aimbot: OFF")
 			if Tabs.AimBot and Tabs.AimBot._updateStatus then
 				Tabs.AimBot._updateStatus()
 			end
 		end,
-		SetHitPart = function(part)
-			universalAimbotConfig.HitPart = part or "Head"
-			print("🎯 Hit Part set to: " .. universalAimbotConfig.HitPart)
-		end,
-		SetSmoothness = function(value)
-			universalAimbotConfig.Smoothness = math.clamp(value or 0.3, 0, 1)
-			print("🎯 Smoothness set to: " .. universalAimbotConfig.Smoothness)
-		end,
 		SetFOV = function(radius)
-			universalAimbotConfig.FOVRadius = radius or 360
-			if universalAimbotFOVCircle then
-				universalAimbotFOVCircle.Radius = universalAimbotConfig.FOVRadius
+			combinedAimbotConfig.FOVRadius = radius or 200
+			if combinedAimbotFOVCircle then
+				combinedAimbotFOVCircle.Radius = combinedAimbotConfig.FOVRadius
 			end
-			print("🎯 FOV Radius set to: " .. universalAimbotConfig.FOVRadius)
+			print("🎯 FOV Radius set to: " .. combinedAimbotConfig.FOVRadius)
 		end,
-		ToggleTeamCheck = function(state)
-			universalAimbotConfig.TeamCheck = state
-			print("👥 Team Check: " .. (state and "ON" or "OFF"))
+		SetSmoothing = function(value)
+			combinedAimbotConfig.Smoothing = math.clamp(value or 0.3, 0, 1)
+			print("🎯 Smoothing set to: " .. combinedAimbotConfig.Smoothing)
 		end,
-		ToggleVisibleCheck = function(state)
-			universalAimbotConfig.VisibleCheck = state
-			print("👁️ Visible Check: " .. (state and "ON" or "OFF"))
+		SetHitPart = function(part)
+			combinedAimbotConfig.AimPart = part or "Head"
+			print("🎯 Target Part set to: " .. combinedAimbotConfig.AimPart)
+		end,
+		ToggleSilentAim = function(state)
+			combinedAimbotConfig.SilentAimEnabled = state
+			print("🔇 Silent Aim: " .. (state and "ON" or "OFF"))
+		end,
+		ToggleVisualAim = function(state)
+			combinedAimbotConfig.VisualAimEnabled = state
+			print("👁️ Visual Aim: " .. (state and "ON" or "OFF"))
 		end,
 		Status = function()
 			print("═══════════════════════════════════════════")
-			print("🎯 UNIVERSAL AIMBOT STATUS:")
-			print("  Enabled: " .. tostring(universalAimbotConfig.Enabled))
-			print("  Hit Part: " .. universalAimbotConfig.HitPart)
-			print("  Smoothness: " .. universalAimbotConfig.Smoothness)
-			print("  FOV Radius: " .. universalAimbotConfig.FOVRadius)
-			print("  Team Check: " .. tostring(universalAimbotConfig.TeamCheck))
-			print("  Visible Check: " .. tostring(universalAimbotConfig.VisibleCheck))
+			print("🎯 COMBINED AIMBOT STATUS:")
+			print("  Enabled: " .. tostring(combinedAimbotConfig.Enabled))
+			print("  Silent Aim: " .. tostring(combinedAimbotConfig.SilentAimEnabled))
+			print("  Visual Aim: " .. tostring(combinedAimbotConfig.VisualAimEnabled))
+			print("  Target Part: " .. combinedAimbotConfig.AimPart)
+			print("  FOV Radius: " .. combinedAimbotConfig.FOVRadius)
+			print("  Smoothing: " .. combinedAimbotConfig.Smoothing)
+			print("  Show FOV: " .. tostring(combinedAimbotConfig.ShowFOV))
 			print("  Keybind: L")
 			print("═══════════════════════════════════════════")
 		end
 	}
 	
-	universalAimbotRunning = true
+	combinedAimbotRunning = true
 	
 	if Tabs.AimBot and Tabs.AimBot._updateStatus then
 		Tabs.AimBot._updateStatus()
@@ -2200,38 +2687,32 @@ function RunUniversalAimbot()
 	
 	Library:Notify({
 		Title = "Success!",
-		Description = "Universal Aimbot activated! Press L to toggle.",
+		Description = "Combined Aimbot activated! Press L to toggle.",
 		Time = 3,
 	})
 	
 	print("═══════════════════════════════════════════")
-	print("✅ UNIVERSAL AIMBOT + ANTI-CHEAT BYPASS LOADED!")
+	print("✅ COMBINED AIMBOT LOADED!")
 	print("═══════════════════════════════════════════")
-	print("📌 Anti-Cheat Bypass: ACTIVE")
-	print("")
 	print("📌 Controls:")
 	print("   Press 'L' to toggle Aimbot")
-	print("   Works in ANY Roblox game!")
 	print("")
 	print("📌 Features:")
-	print("   🎯 Locks camera onto player's head")
-	print("   🟣 FOV Circle (purple ring)")
-	print("   🚫 Team check enabled")
-	print("   🧱 Visible check disabled (aims through walls)")
+	print("   🔇 Silent Aim - Redirects bullets to target")
+	print("   👁️ Visual Aim - Locks camera to target")
+	print("   🟢 FOV Circle - Shows detection range")
+	print("   🎯 Target Part - Head or HumanoidRootPart")
 	print("")
 	print("📌 Console Commands:")
 	print("   _G.Aimbot.Toggle() - Toggle on/off")
 	print("   _G.Aimbot.On() - Turn on")
 	print("   _G.Aimbot.Off() - Turn off")
-	print("   _G.Aimbot.SetHitPart('part') - Set target part")
-	print("   _G.Aimbot.SetSmoothness(value) - Set smoothness (0-1)")
 	print("   _G.Aimbot.SetFOV(radius) - Set FOV radius")
-	print("   _G.Aimbot.ToggleTeamCheck(true/false) - Team check")
-	print("   _G.Aimbot.ToggleVisibleCheck(true/false) - Visible check")
+	print("   _G.Aimbot.SetSmoothing(value) - Set smoothing (0-1)")
+	print("   _G.Aimbot.SetHitPart('part') - Set target part")
+	print("   _G.Aimbot.ToggleSilentAim(true/false) - Silent aim")
+	print("   _G.Aimbot.ToggleVisualAim(true/false) - Visual aim")
 	print("   _G.Aimbot.Status() - Show status")
-	print("")
-	print("📌 Hit Part Options:")
-	print("   'Head', 'Torso', 'UpperTorso', 'HumanoidRootPart'")
 	print("═══════════════════════════════════════════")
 end
 
@@ -3459,9 +3940,9 @@ function LoadUISettings()
 			rageBotInstance = nil
 		end
 		
-		StopNoClip()
+		StopStandaloneNoClip()
 		StopSilentAim()
-		StopUniversalAimbot()
+		StopCombinedAimbot()
 		StopESP()
 		StopNoAnimations()
 		StopNotifications()
@@ -3501,9 +3982,9 @@ Library:OnUnload(function()
 		rageBotInstance = nil
 	end
 	
-	StopNoClip()
+	StopStandaloneNoClip()
 	StopSilentAim()
-	StopUniversalAimbot()
+	StopCombinedAimbot()
 	StopESP()
 	StopNoAnimations()
 	StopNotifications()
@@ -3513,3 +3994,4 @@ Library:OnUnload(function()
 end)
 
 print("✅ Script loaded successfully! All features are unlocked!")
+print("📁 Created AgnX folder in workspace!")
